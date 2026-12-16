@@ -139,40 +139,41 @@ export const AIQuestionGeneratorPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 sm:space-y-8 py-2 max-w-5xl mx-auto text-slate-900">
+    <div className="space-y-6 sm:space-y-8 py-2 max-w-5xl mx-auto text-[#111111]">
       
       {/* 1. Page Header */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E3A8A] text-white border border-slate-800 shadow-md space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+      <div className="p-6 sm:p-8 rounded-3xl bg-[#0D0D0D] text-white border border-white/10 shadow-md space-y-4 relative overflow-hidden">
+        <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-[#FF5500]/15 blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-[#FF5500]/20 border border-[#FF5500]/30 flex items-center justify-center text-[#FF5500]">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-300">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#FF7733]">
               On-Demand Exam Question Crafting · Gemini AI
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold mt-0.5 text-white">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-0.5 text-white">
               AI Question Generator
             </h1>
           </div>
         </div>
-        <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+        <p className="relative z-10 text-xs sm:text-sm text-[#A1A1AA] max-w-3xl leading-relaxed">
           Need focused practice on a specific weak topic? Select your subject, topic, and difficulty to dynamically generate realistic SSC CGL exam MCQs with calculated options, verified answer keys, formulas, and shortcut tricks.
         </p>
       </div>
 
       {/* 2. Generator Configuration Form */}
-      <form onSubmit={handleGenerate} className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-5">
+      <form onSubmit={handleGenerate} className="p-6 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-sm space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Subject */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Subject</label>
+            <label className="text-xs font-bold text-[#111111]">Subject</label>
             <select
               value={subject}
               onChange={(e) => handleSubjectChange(e.target.value)}
               disabled={generating}
-              className="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-500"
+              className="w-full py-2.5 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500]"
             >
               <option value="Quantitative Aptitude">Quantitative Aptitude</option>
               <option value="General Intelligence & Reasoning">Reasoning Ability</option>
@@ -183,12 +184,12 @@ export const AIQuestionGeneratorPage: React.FC = () => {
 
           {/* Topic */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Target Topic</label>
+            <label className="text-xs font-bold text-[#111111]">Target Topic</label>
             <select
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               disabled={generating}
-              className="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-500"
+              className="w-full py-2.5 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500]"
             >
               {(topicOptionsBySubject[subject] || ['General']).map(top => (
                 <option key={top} value={top}>{top}</option>
@@ -198,12 +199,12 @@ export const AIQuestionGeneratorPage: React.FC = () => {
 
           {/* Difficulty */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Exam Difficulty</label>
+            <label className="text-xs font-bold text-[#111111]">Exam Difficulty</label>
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as any)}
               disabled={generating}
-              className="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-500"
+              className="w-full py-2.5 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500]"
             >
               <option value="Easy">Easy (Tier-1 Basic)</option>
               <option value="Medium">Medium (Standard CBT)</option>
@@ -213,12 +214,12 @@ export const AIQuestionGeneratorPage: React.FC = () => {
 
           {/* Question Count */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700">Number of Questions</label>
+            <label className="text-xs font-bold text-[#111111]">Number of Questions</label>
             <select
               value={count}
               onChange={(e) => setCount(parseInt(e.target.value, 10))}
               disabled={generating}
-              className="w-full py-2.5 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-500"
+              className="w-full py-2.5 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500]"
             >
               <option value={3}>3 Questions (Quick Drill)</option>
               <option value={5}>5 Questions (Standard)</option>
@@ -228,16 +229,16 @@ export const AIQuestionGeneratorPage: React.FC = () => {
 
         </div>
 
-        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-100">
-          <div className="text-xs text-slate-500 flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-500" />
+        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E6E2D8]">
+          <div className="text-xs text-[#52525B] flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-[#FF5500]" />
             <span>Strict SSC CGL 2025-2026 CBT question blueprint</span>
           </div>
 
           <button
             type="submit"
             disabled={generating}
-            className="py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+            className="py-3 px-6 rounded-full bg-[#FF5500] hover:bg-[#E64D00] disabled:opacity-50 text-white text-xs font-bold transition-all shadow-md shadow-[#FF5500]/20 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
           >
             {generating ? (
               <>
@@ -264,7 +265,7 @@ export const AIQuestionGeneratorPage: React.FC = () => {
           <button
             onClick={() => handleGenerate()}
             disabled={generating}
-            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+            className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Retry</span>
@@ -277,25 +278,25 @@ export const AIQuestionGeneratorPage: React.FC = () => {
         <div className="space-y-6">
           
           {/* Summary Scorecard Bar */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold border border-blue-200">
+                <span className="px-2.5 py-0.5 rounded-md bg-[#FF5500]/10 text-[#FF5500] text-[11px] font-bold border border-[#FF5500]/20">
                   {subject}
                 </span>
-                <span className="text-xs font-semibold text-slate-700">
+                <span className="text-xs font-semibold text-[#52525B]">
                   {topic} · {difficulty}
                 </span>
               </div>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-[#111111]">
                 {generatedQuestions.length} Practice Questions Generated
               </h2>
             </div>
 
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <div className="text-[11px] text-slate-500">Score Progress</div>
-                <div className="text-sm font-bold text-slate-900">
+                <div className="text-[11px] text-[#71717A]">Score Progress</div>
+                <div className="text-sm font-bold text-[#111111]">
                   <span className="text-emerald-600">{correctCount}</span> / {answeredCount} Answered
                 </div>
               </div>
@@ -306,7 +307,7 @@ export const AIQuestionGeneratorPage: React.FC = () => {
                   setShowSolutions({});
                   showToast({ type: 'info', message: 'Quiz reset. Ready to attempt again.' });
                 }}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                className="p-2 rounded-xl bg-white border border-[#E6E2D8] hover:border-[#111111] text-[#52525B] hover:text-[#111111] transition-colors cursor-pointer"
                 title="Reset Answers"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -324,20 +325,20 @@ export const AIQuestionGeneratorPage: React.FC = () => {
               return (
                 <div
                   key={qIdx}
-                  className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-4"
+                  className="p-6 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-sm space-y-4"
                 >
                   {/* Question Header */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+                    <span className="text-xs font-bold text-[#FF5500]">
                       Question {qIdx + 1} of {generatedQuestions.length}
                     </span>
-                    <span className="text-xs text-slate-500 font-semibold">
+                    <span className="text-xs text-[#71717A] font-semibold">
                       {q.difficulty} Level
                     </span>
                   </div>
 
                   {/* Question Text */}
-                  <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">
+                  <div className="text-sm sm:text-base font-semibold text-[#111111] leading-relaxed">
                     {q.question}
                   </div>
 
@@ -347,15 +348,15 @@ export const AIQuestionGeneratorPage: React.FC = () => {
                       const isCorrect = isOptionCorrect(q, optIdx);
                       const isChosen = selectedOpt === optIdx;
 
-                      let btnStyle = 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100 hover:border-slate-300';
+                      let btnStyle = 'bg-white border-[#E6E2D8] text-[#111111] hover:border-[#FF5500]';
 
                       if (isAnswered) {
                         if (isCorrect) {
-                          btnStyle = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+                          btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
                         } else if (isChosen) {
-                          btnStyle = 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
+                          btnStyle = 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
                         } else {
-                          btnStyle = 'bg-slate-50 border-slate-200 text-slate-400 opacity-60';
+                          btnStyle = 'bg-white border-[#E6E2D8] text-[#71717A] opacity-60';
                         }
                       }
 
@@ -367,7 +368,7 @@ export const AIQuestionGeneratorPage: React.FC = () => {
                           className={`p-3.5 rounded-xl border text-xs sm:text-sm text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${btnStyle} ${isAnswered ? 'cursor-default' : ''}`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <span className="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold flex items-center justify-center text-xs shrink-0 text-slate-700 shadow-2xs">
+                            <span className="w-6 h-6 rounded-lg bg-[#F5F3EE] border border-[#E6E2D8] font-bold flex items-center justify-center text-xs shrink-0 text-[#111111]">
                               {String.fromCharCode(65 + optIdx)}
                             </span>
                             <span className="leading-snug">{opt}</span>
@@ -386,16 +387,16 @@ export const AIQuestionGeneratorPage: React.FC = () => {
 
                   {/* Solution & Explanation Box */}
                   {isSolutionOpen && (
-                    <div className="pt-4 border-t border-slate-100 space-y-3 animate-in fade-in duration-200">
+                    <div className="pt-4 border-t border-[#E6E2D8] space-y-3 animate-in fade-in duration-200">
                       
                       {/* Formula & Shortcut Badges */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {q.formula && (
-                          <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 flex items-start gap-2">
-                            <BookOpen className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                          <div className="p-3 rounded-xl bg-white border border-[#E6E2D8] text-xs text-[#111111] flex items-start gap-2">
+                            <BookOpen className="w-4 h-4 text-[#FF5500] shrink-0 mt-0.5" />
                             <div>
-                              <div className="font-bold text-blue-900">Formula:</div>
-                              <div className="font-mono text-blue-800">{q.formula}</div>
+                              <div className="font-bold text-[#111111]">Formula:</div>
+                              <div className="font-mono text-[#374151]">{q.formula}</div>
                             </div>
                           </div>
                         )}
@@ -411,8 +412,8 @@ export const AIQuestionGeneratorPage: React.FC = () => {
                       </div>
 
                       {/* Explanation */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700">
-                        <div className="font-bold text-slate-900 mb-1">Detailed Explanation:</div>
+                      <div className="p-3.5 rounded-xl bg-white border border-[#E6E2D8] text-xs leading-relaxed text-[#374151]">
+                        <div className="font-bold text-[#111111] mb-1">Detailed Explanation:</div>
                         <p>{q.explanation}</p>
                       </div>
                     </div>

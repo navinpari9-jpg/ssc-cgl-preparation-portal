@@ -113,13 +113,16 @@ export const SubjectsPage: React.FC = () => {
       
       {/* Page Header */}
       <div>
-        <div className="text-xs font-semibold text-[#2563EB]">
-          SSC CGL Examination Structure
+        <div className="flex items-center gap-2.5">
+          <span className="editorial-rule" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5C5B57]">
+            SSC CGL Examination Structure
+          </span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-1">
-          Subjects & Syllabus Architecture
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] mt-1.5">
+          Subjects &amp; <span className="text-[#FF5500]">Syllabus</span> Architecture
         </h1>
-        <p className="text-xs text-[#64748B] mt-1">
+        <p className="text-xs text-[#5C5B57] mt-1">
           Comprehensive curriculum coverage for Tier-1 and Tier-2. Review chapter weightage, formulas, and topic-wise practice questions.
         </p>
       </div>
@@ -134,60 +137,56 @@ export const SubjectsPage: React.FC = () => {
           return (
             <div
               key={s.id}
-              className={`bg-white border rounded-xl p-5 shadow-xs flex flex-col justify-between transition-colors ${
+              className={`bg-white border rounded-2xl p-5 flex flex-col justify-between transition-colors ${
                 isSelected
-                  ? 'border-[#2563EB] ring-1 ring-[#2563EB]'
-                  : 'border-[#E2E8F0] hover:border-[#2563EB]/50'
+                  ? 'border-[#FF5500] ring-1 ring-[#FF5500]'
+                  : 'border-[#111111]/10 hover:border-[#FF5500]/50'
               }`}
             >
               <div>
-                {/* Subject Icon & Progress */}
                 <div className="flex items-center justify-between mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                    isSelected ? 'bg-[#FF5500] text-white' : 'bg-[#FFF1EB] text-[#FF5500]'
+                  }`}>
                     {getSubjectIcon(s.id)}
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-bold text-[#0F172A] tabular-nums">
+                    <span className="text-xs font-bold text-[#111111] tabular-nums">
                       {progress}%
                     </span>
-                    <div className="text-[10px] text-[#64748B]">completed</div>
+                    <div className="text-[10px] text-[#5C5B57]">completed</div>
                   </div>
                 </div>
 
-                {/* Subject Name */}
-                <h3 className="font-bold text-sm text-[#0F172A]">
+                <h3 className="font-display font-bold text-sm text-[#111111]">
                   {s.name}
                 </h3>
 
-                {/* Short Description */}
-                <p className="text-[11px] text-[#64748B] mt-1.5 leading-relaxed line-clamp-2">
+                <p className="text-[11px] text-[#5C5B57] mt-1.5 leading-relaxed line-clamp-2">
                   {s.description}
                 </p>
 
-                {/* Metadata: Topics & Questions */}
-                <div className="flex items-center gap-2 text-[11px] text-[#64748B] mt-3">
+                <div className="flex items-center gap-2 text-[11px] text-[#5C5B57] mt-3">
                   <span>{s.topics.length} Topics</span>
                   <span aria-hidden="true">·</span>
                   <span>{totalQuestions} Questions</span>
                 </div>
 
-                {/* Progress bar */}
-                <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden mt-2">
+                <div className="w-full h-1.5 bg-[#F5F3EE] rounded-full overflow-hidden mt-2">
                   <div
-                    className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+                    className="h-full bg-[#FF5500] rounded-full transition-all duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
               </div>
 
-              {/* Continue Button */}
-              <div className="mt-4 pt-3 border-t border-[#E2E8F0]">
+              <div className="mt-4 pt-3 border-t border-[#111111]/8">
                 <button
                   onClick={() => setSelectedSubjectId(s.id)}
-                  className={`w-full py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`w-full py-2 px-3 rounded-full text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     isSelected
-                      ? 'bg-[#2563EB] text-white shadow-xs'
-                      : 'bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#2563EB] border border-[#E2E8F0]'
+                      ? 'bg-[#FF5500] text-white'
+                      : 'bg-[#FAF8F4] hover:bg-[#111111] hover:text-white text-[#111111] border border-[#111111]/12'
                   }`}
                 >
                   <span>Continue</span>
@@ -201,30 +200,30 @@ export const SubjectsPage: React.FC = () => {
 
       {/* Selected Subject In-Depth Topic Explorer */}
       {activeSubject && (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-xs space-y-5">
+        <div className="bg-white border border-[#111111]/10 rounded-3xl p-6 space-y-5">
           
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#111111]/10">
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#0F172A]">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-display text-lg font-bold text-[#111111]">
                   {activeSubject.name} Topic Directory
                 </h2>
-                <span className="text-[11px] text-[#64748B]">
-                  Tier 1 Weightage: {activeSubject.weightageTier1}
+                <span className="text-[11px] text-[#5C5B57]">
+                  · Tier 1 Weightage: {activeSubject.weightageTier1}
                 </span>
               </div>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#5C5B57] mt-0.5">
                 Explore individual syllabus modules, key formulas, and launch topic-focused practice drills.
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <button
                 onClick={() => {
                   setActiveSubjectFilter(selectedSubjectId);
                   setActivePage('practice');
                 }}
-                className="px-3.5 py-1.5 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap"
+                className="px-4 py-2 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <Play className="w-3.5 h-3.5 fill-white" />
                 <span>Practice All {activeSubject.name}</span>
@@ -235,62 +234,60 @@ export const SubjectsPage: React.FC = () => {
                   setActiveSubjectFilter(selectedSubjectId);
                   setActivePage('study-materials');
                 }}
-                className="px-3.5 py-1.5 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="px-4 py-2 rounded-full border border-[#111111]/20 hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
-                <FileText className="w-3.5 h-3.5 text-[#64748B]" />
-                <span>Formulas & Notes</span>
+                <FileText className="w-3.5 h-3.5" />
+                <span>Formulas &amp; Notes</span>
               </button>
             </div>
           </div>
 
-          {/* Search bar inside active subject */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs font-semibold text-[#64748B]">
+            <div className="text-xs font-semibold text-[#5C5B57]">
               Showing {filteredTopics.length} of {activeSubject.topics.length} topics
             </div>
 
             <div className="relative max-w-xs w-full">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
+              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
               <input
                 type="text"
                 placeholder={`Search ${activeSubject.name} topics...`}
                 value={searchTopic}
                 onChange={(e) => setSearchTopic(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-md text-[#0F172A] placeholder-[#64748B] focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-[#FAF8F4] border border-[#111111]/12 rounded-full text-[#111111] placeholder-[#8A8882] focus:outline-none focus:border-[#FF5500] focus:bg-white"
               />
             </div>
           </div>
 
-          {/* Topics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {filteredTopics.map((topic, idx) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#2563EB]/40 transition-colors flex flex-col justify-between"
+                className="p-4 rounded-2xl border border-[#111111]/10 bg-[#FAF8F4] hover:border-[#FF5500]/50 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <span className="text-xs font-bold text-[#0F172A]">
+                    <span className="text-xs font-bold text-[#111111]">
                       {topic.name}
                     </span>
                     <span className={`text-[10px] font-semibold tabular-nums ${
-                      topic.importance === 'High' ? 'text-[#DC2626]' : 'text-[#64748B]'
+                      topic.importance === 'High' ? 'text-[#FF5500]' : 'text-[#5C5B57]'
                     }`}>
                       {topic.importance} Importance
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                  <div className="flex items-center gap-2 text-[11px] text-[#5C5B57]">
                     <span>{topic.questionCount} Questions</span>
                     <span aria-hidden="true">·</span>
                     <span>{topic.difficulty} Difficulty</span>
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+                <div className="mt-3 pt-2.5 border-t border-[#111111]/8 flex items-center justify-between gap-2">
                   <button
                     onClick={() => handlePracticeTopic(topic.name)}
-                    className="flex-1 py-1.5 px-2 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="flex-1 py-1.5 px-3 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Play className="w-3 h-3 fill-white" />
                     <span>Practice Drill</span>
@@ -298,9 +295,9 @@ export const SubjectsPage: React.FC = () => {
 
                   <button
                     onClick={() => handleStudyMaterialTopic(topic.name)}
-                    className="py-1.5 px-2.5 rounded-md border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[11px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="py-1.5 px-3 rounded-full border border-[#111111]/15 bg-white hover:bg-[#F5F3EE] text-[#111111] text-[11px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <FileText className="w-3 h-3 text-[#64748B]" />
+                    <FileText className="w-3 h-3 text-[#5C5B57]" />
                     <span>Notes</span>
                   </button>
                 </div>

@@ -83,22 +83,24 @@ export const MockTestsPage: React.FC = () => {
       {/* 1. Header & Overview */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-semibold text-[#2563EB]">
-            CBT Computer Based Test Series · SSC CGL 2026
+          <div className="flex items-center gap-2.5">
+            <span className="editorial-rule" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5C5B57]">
+              CBT Computer Based Test Series · SSC CGL 2026
+            </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-0.5">
-            Mock Test Series Hub
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] mt-1.5">
+            Mock Test <span className="text-[#FF5500]">Series Hub</span>
           </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="text-xs text-[#5C5B57] mt-1">
             Official simulation of SSC CGL Tier-1 (100 Qs · 60 mins · 200 marks · -0.50 negative marking).
           </p>
         </div>
 
-        {/* Quick launch into first full mock */}
         {mockTests.length > 0 && (
           <button
             onClick={() => handleStartTest(mockTests[0].id)}
-            className="px-4 py-2 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs self-start sm:self-auto whitespace-nowrap"
+            className="px-5 py-2.5 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer self-start sm:self-auto whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
             <span>Start Featured Mock Test</span>
@@ -107,31 +109,31 @@ export const MockTestsPage: React.FC = () => {
       </div>
 
       {/* 2. Test Format Banner */}
-      <div className="bg-[#EFF6FF] border border-[#BFDBFE]/60 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="bg-[#FFF1EB] border border-[#FF5500]/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2.5">
-          <Award className="w-5 h-5 text-[#2563EB] shrink-0" />
+          <Award className="w-5 h-5 text-[#FF5500] shrink-0" />
           <div>
-            <span className="font-bold text-[#0F172A]">Real Examination Marking Scheme:</span>{' '}
-            <span className="text-[#64748B]">+2.00 marks for each correct response, -0.50 marks for each wrong response. No penalty for unattempted questions.</span>
+            <span className="font-bold text-[#111111]">Real Examination Marking Scheme:</span>{' '}
+            <span className="text-[#5C5B57]">+2.00 marks for each correct response, -0.50 marks for each wrong response. No penalty for unattempted questions.</span>
           </div>
         </div>
 
         <button
           onClick={() => setActivePage('analytics')}
-          className="text-[#2563EB] font-semibold hover:underline shrink-0 text-left sm:text-right cursor-pointer"
+          className="text-[#FF5500] font-semibold hover:underline shrink-0 text-left sm:text-right cursor-pointer"
         >
           View Past Test Analysis →
         </button>
       </div>
 
       {/* 3. Filter Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-white border border-[#E2E8F0] rounded-lg w-fit text-xs font-semibold">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-white border border-[#111111]/10 rounded-full w-fit text-xs font-semibold">
         <button
           onClick={() => setSelectedFilter('all')}
-          className={`px-3.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+          className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
             selectedFilter === 'all'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              ? 'bg-[#111111] text-white'
+              : 'text-[#5C5B57] hover:text-[#111111]'
           }`}
         >
           All Tests ({mockTests.length})
@@ -139,10 +141,10 @@ export const MockTestsPage: React.FC = () => {
 
         <button
           onClick={() => setSelectedFilter('full-tier1')}
-          className={`px-3.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+          className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
             selectedFilter === 'full-tier1'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              ? 'bg-[#111111] text-white'
+              : 'text-[#5C5B57] hover:text-[#111111]'
           }`}
         >
           Full-Length Tier-1
@@ -150,10 +152,10 @@ export const MockTestsPage: React.FC = () => {
 
         <button
           onClick={() => setSelectedFilter('subject')}
-          className={`px-3.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+          className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
             selectedFilter === 'subject'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              ? 'bg-[#111111] text-white'
+              : 'text-[#5C5B57] hover:text-[#111111]'
           }`}
         >
           Sectional Tests
@@ -161,10 +163,10 @@ export const MockTestsPage: React.FC = () => {
 
         <button
           onClick={() => setSelectedFilter('pyq')}
-          className={`px-3.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+          className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
             selectedFilter === 'pyq'
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              ? 'bg-[#111111] text-white'
+              : 'text-[#5C5B57] hover:text-[#111111]'
           }`}
         >
           Previous Year Papers
@@ -173,7 +175,7 @@ export const MockTestsPage: React.FC = () => {
 
       {/* 4. Mock Tests Grid */}
       {loading ? (
-        <div className="py-20 text-center text-[#64748B] text-xs">
+        <div className="py-20 text-center text-[#5C5B57] text-xs">
           Loading test catalog...
         </div>
       ) : (
@@ -183,12 +185,11 @@ export const MockTestsPage: React.FC = () => {
             return (
               <div
                 key={test.id}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#2563EB]/60 transition-colors"
+                className="bg-white border border-[#111111]/10 rounded-2xl p-5 flex flex-col justify-between hover:border-[#FF5500]/50 transition-colors"
               >
                 <div>
-                  {/* Top Badge: Type & Difficulty */}
-                  <div className="flex items-center justify-between gap-2 mb-2 text-[11px] text-[#64748B]">
-                    <span className="font-semibold text-[#2563EB]">
+                  <div className="flex items-center justify-between gap-2 mb-2 text-[11px] text-[#5C5B57]">
+                    <span className="font-semibold text-[#FF5500]">
                       {isFull ? 'Full Length Simulation' : test.type === 'pyq' ? 'Previous Year Paper' : 'Sectional Drill'}
                     </span>
                     <span className="tabular-nums">
@@ -196,42 +197,40 @@ export const MockTestsPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-sm text-[#0F172A] leading-snug">
+                  <h3 className="font-display font-bold text-sm text-[#111111] leading-snug">
                     {test.title}
                   </h3>
 
-                  <p className="text-[11px] text-[#64748B] mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="text-[11px] text-[#5C5B57] mt-1.5 leading-relaxed line-clamp-2">
                     {test.description}
                   </p>
 
-                  {/* Metadata: Questions, Duration, Marks */}
-                  <div className="flex items-center gap-2 text-[11px] text-[#64748B] mt-4 pt-3 border-t border-[#E2E8F0]">
+                  <div className="flex items-center gap-2 text-[11px] text-[#5C5B57] mt-4 pt-3 border-t border-[#111111]/8">
                     <div className="flex items-center gap-1">
-                      <HelpCircle className="w-3.5 h-3.5 text-[#64748B]" />
+                      <HelpCircle className="w-3.5 h-3.5 text-[#5C5B57]" />
                       <span className="tabular-nums">{test.totalQuestions} Qs</span>
                     </div>
                     <span aria-hidden="true">·</span>
                     <div className="flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#64748B]" />
+                      <Clock className="w-3.5 h-3.5 text-[#5C5B57]" />
                       <span className="tabular-nums">{test.durationMinutes} mins</span>
                     </div>
                     <span aria-hidden="true">·</span>
                     <div className="flex items-center gap-1">
-                      <Award className="w-3.5 h-3.5 text-[#64748B]" />
+                      <Award className="w-3.5 h-3.5 text-[#5C5B57]" />
                       <span className="tabular-nums">{test.totalMarks} Marks</span>
                     </div>
                   </div>
 
-                  <div className="text-[11px] text-[#64748B] mt-1.5">
+                  <div className="text-[11px] text-[#5C5B57] mt-1.5">
                     {test.attemptCount ? `${test.attemptCount.toLocaleString()} aspirants attempted` : 'Recent test added'}
                   </div>
                 </div>
 
-                {/* Start Test CTA */}
-                <div className="mt-4 pt-3 border-t border-[#E2E8F0]">
+                <div className="mt-4 pt-3 border-t border-[#111111]/8">
                   <button
                     onClick={() => handleStartTest(test.id)}
-                    className="w-full py-2 px-3 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    className="w-full py-2.5 px-4 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-white" />
                     <span>Start Examination</span>

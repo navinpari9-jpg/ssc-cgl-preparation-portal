@@ -101,29 +101,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-8 animate-in fade-in zoom-in-95">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
+      <div className="relative w-full max-w-md bg-white rounded-3xl border border-[#111111]/12 shadow-2xl p-6 sm:p-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-2 rounded-full text-[#5C5B57] hover:text-[#111111] hover:bg-black/5 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold">
+          <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#FFF1EB] border border-[#FF5500]/25 flex items-center justify-center text-[#FF5500] font-bold">
             <Lock className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="font-display text-xl font-bold text-[#111111]">
             {tab === 'login' && 'Sign in to SSC Portal'}
             {tab === 'register' && 'Register Aspirant Account'}
             {tab === 'forgot' && 'Reset Account Password'}
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Access CBT mock tests, study materials & AI doubt solver
+          <p className="text-xs text-[#5C5B57] mt-1">
+            Access CBT mock tests, study materials &amp; AI doubt solver
           </p>
         </div>
 
@@ -135,23 +135,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
         {/* Tab Switcher */}
         {tab !== 'forgot' && (
-          <div className="flex p-1 mb-5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          <div className="flex p-1 mb-5 rounded-full bg-[#FAF8F4] border border-[#111111]/10 text-xs font-semibold">
             <button
               onClick={() => { setTab('login'); setErrorMsg(''); }}
-              className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`flex-1 py-1.5 rounded-full transition-colors cursor-pointer ${
                 tab === 'login'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#111111] text-white'
+                  : 'text-[#5C5B57] hover:text-[#111111]'
               }`}
             >
               Sign In
             </button>
             <button
               onClick={() => { setTab('register'); setErrorMsg(''); }}
-              className={`flex-1 py-1.5 rounded-lg transition-all cursor-pointer ${
+              className={`flex-1 py-1.5 rounded-full transition-colors cursor-pointer ${
                 tab === 'register'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-[#111111] text-white'
+                  : 'text-[#5C5B57] hover:text-[#111111]'
               }`}
             >
               Register First
@@ -163,44 +163,44 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         {tab === 'login' && (
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[#111111] mb-1">
                 Registered Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter email address"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-xs font-medium text-[#111111]">
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setTab('forgot')}
-                  className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                  className="text-[11px] text-[#FF5500] hover:underline cursor-pointer font-semibold"
                 >
                   Forgot password?
                 </button>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
                 />
               </div>
             </div>
@@ -208,19 +208,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-2.5 px-4 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="text-center pt-2">
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="text-[11px] text-[#5C5B57]">
                 New aspirant?{' '}
                 <button
                   type="button"
                   onClick={() => { setTab('register'); setErrorMsg(''); }}
-                  className="text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer"
+                  className="text-[#FF5500] font-bold hover:underline cursor-pointer"
                 >
                   Register here first
                 </button>
@@ -232,64 +232,64 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         {tab === 'register' && (
           <form onSubmit={handleRegister} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[#111111] mb-1">
                 Full Name
               </label>
               <div className="relative">
-                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[#111111] mb-1">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter email address"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[#111111] mb-1">
                 Password (min 4 characters)
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter password"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[#111111] mb-1">
                 Target Exam Year
               </label>
               <select
                 value={targetYear}
                 onChange={(e) => setTargetYear(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
               >
                 <option value="2026-2027">SSC CGL 2026-2027 (Upcoming)</option>
                 <option value="2027-2028">SSC CGL 2027-2028</option>
@@ -299,7 +299,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-2.5 px-4 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <span>{loading ? 'Registering...' : 'Complete Registration'}</span>
               <Check className="w-4 h-4" />
@@ -310,25 +310,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
         {tab === 'forgot' && (
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-[#111111] mb-1">
                 Registered Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C5B57]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter registered email address"
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] focus:outline-none focus:border-[#FF5500] focus:bg-white"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
               Send Password Reset Instructions
             </button>
@@ -336,7 +336,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={() => { setTab('login'); setErrorMsg(''); }}
-              className="w-full text-center text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              className="w-full text-center text-xs text-[#5C5B57] hover:text-[#111111] cursor-pointer"
             >
               Back to Sign In
             </button>

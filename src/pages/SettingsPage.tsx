@@ -105,13 +105,13 @@ export const SettingsPage: React.FC = () => {
       
       {/* 1. Header */}
       <div>
-        <div className="text-xs font-semibold text-[#2563EB]">
+        <div className="editorial-rule text-[#FF5500]">
           Portal Configuration & User Preferences
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-0.5">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] mt-1">
           Settings
         </h1>
-        <p className="text-xs text-[#64748B] mt-0.5">
+        <p className="text-xs text-[#52525B] mt-0.5">
           Manage your computer-based test preferences, notification schedule, and account credentials.
         </p>
       </div>
@@ -119,14 +119,14 @@ export const SettingsPage: React.FC = () => {
       <div className="space-y-6">
         
         {/* Section 1: Examination & Test Interface */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-            <Monitor className="w-4 h-4 text-[#2563EB]" />
+        <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E6E2D8]">
+            <Monitor className="w-4 h-4 text-[#FF5500]" />
             <div>
-              <h2 className="text-sm font-bold text-[#0F172A]">
+              <h2 className="text-sm font-bold text-[#111111]">
                 Examination & CBT Interface Settings
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#52525B]">
                 Configure how mock tests and quiz questions behave during examination sessions
               </p>
             </div>
@@ -136,46 +136,46 @@ export const SettingsPage: React.FC = () => {
             
             {/* Default Question Language */}
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Default Examination Language
               </label>
               <select
                 value={defaultLanguage}
                 onChange={(e) => setDefaultLanguage(e.target.value as any)}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               >
                 <option value="English">English (Standard Paper)</option>
                 <option value="Hindi">Hindi (हिंदी अनुवाद)</option>
               </select>
-              <p className="text-[11px] text-[#64748B] mt-1">
+              <p className="text-[11px] text-[#71717A] mt-1">
                 You can toggle languages individually on any question during test.
               </p>
             </div>
 
             {/* Timer Alert Threshold */}
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Timer Low-Time Alert Threshold
               </label>
               <select
                 value={timerAlertMins}
                 onChange={(e) => setTimerAlertMins(Number(e.target.value))}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               >
                 <option value={3}>3 Minutes Remaining</option>
                 <option value={5}>5 Minutes Remaining (Recommended)</option>
                 <option value={10}>10 Minutes Remaining</option>
               </select>
-              <p className="text-[11px] text-[#64748B] mt-1">
+              <p className="text-[11px] text-[#71717A] mt-1">
                 The countdown timer flashes amber/red when this threshold is reached.
               </p>
             </div>
 
             {/* Auto Advance Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#E6E2D8] bg-white">
               <div>
-                <div className="font-semibold text-[#0F172A]">Auto-Advance on Save</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="font-semibold text-[#111111]">Auto-Advance on Save</div>
+                <div className="text-[11px] text-[#52525B]">
                   Automatically jump to next question after clicking "Save & Next"
                 </div>
               </div>
@@ -183,15 +183,15 @@ export const SettingsPage: React.FC = () => {
                 type="checkbox"
                 checked={autoAdvance}
                 onChange={(e) => setAutoAdvance(e.target.checked)}
-                className="w-4 h-4 text-[#2563EB] rounded-sm focus:ring-[#2563EB] cursor-pointer"
+                className="w-4 h-4 accent-[#FF5500] rounded-sm cursor-pointer"
               />
             </div>
 
             {/* Timer Sound Notification Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#E6E2D8] bg-white">
               <div>
-                <div className="font-semibold text-[#0F172A]">Acoustic Warning Bell</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="font-semibold text-[#111111]">Acoustic Warning Bell</div>
+                <div className="text-[11px] text-[#52525B]">
                   Play subtle chime when 5 minutes remain in full mock tests
                 </div>
               </div>
@@ -199,7 +199,7 @@ export const SettingsPage: React.FC = () => {
                 type="checkbox"
                 checked={soundAlerts}
                 onChange={(e) => setSoundAlerts(e.target.checked)}
-                className="w-4 h-4 text-[#2563EB] rounded-sm focus:ring-[#2563EB] cursor-pointer"
+                className="w-4 h-4 accent-[#FF5500] rounded-sm cursor-pointer"
               />
             </div>
 
@@ -207,14 +207,14 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Section 2: Study Reminders & Notifications */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-            <Bell className="w-4 h-4 text-[#2563EB]" />
+        <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E6E2D8]">
+            <Bell className="w-4 h-4 text-[#FF5500]" />
             <div>
-              <h2 className="text-sm font-bold text-[#0F172A]">
+              <h2 className="text-sm font-bold text-[#111111]">
                 Study Plan Reminders & Notifications
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#52525B]">
                 Control daily practice alerts and revision notifications
               </p>
             </div>
@@ -223,10 +223,10 @@ export const SettingsPage: React.FC = () => {
           <div className="space-y-3.5 text-xs">
             
             {/* Daily Mock Reminder */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-[#E6E2D8] bg-white">
               <div>
-                <div className="font-semibold text-[#0F172A]">Daily Study Session Reminder</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="font-semibold text-[#111111]">Daily Study Session Reminder</div>
+                <div className="text-[11px] text-[#52525B]">
                   Prompt reminder to complete today's scheduled syllabus tasks
                 </div>
               </div>
@@ -237,22 +237,22 @@ export const SettingsPage: React.FC = () => {
                   value={reminderTime}
                   onChange={(e) => setReminderTime(e.target.value)}
                   disabled={!dailyReminder}
-                  className="p-1.5 text-xs rounded border border-[#E2E8F0] bg-white text-[#0F172A] disabled:opacity-50"
+                  className="p-1.5 text-xs rounded-lg border border-[#E6E2D8] bg-[#FAF8F4] text-[#111111] disabled:opacity-50"
                 />
                 <input
                   type="checkbox"
                   checked={dailyReminder}
                   onChange={(e) => setDailyReminder(e.target.checked)}
-                  className="w-4 h-4 text-[#2563EB] rounded-sm focus:ring-[#2563EB] cursor-pointer"
+                  className="w-4 h-4 accent-[#FF5500] rounded-sm cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Current Affairs Notification */}
-            <div className="flex items-center justify-between p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#E6E2D8] bg-white">
               <div>
-                <div className="font-semibold text-[#0F172A]">Daily Current Affairs Digest</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="font-semibold text-[#111111]">Daily Current Affairs Digest</div>
+                <div className="text-[11px] text-[#52525B]">
                   Receive 5-point national and international news summaries every morning
                 </div>
               </div>
@@ -260,15 +260,15 @@ export const SettingsPage: React.FC = () => {
                 type="checkbox"
                 checked={currentAffairsAlert}
                 onChange={(e) => setCurrentAffairsAlert(e.target.checked)}
-                className="w-4 h-4 text-[#2563EB] rounded-sm focus:ring-[#2563EB] cursor-pointer"
+                className="w-4 h-4 accent-[#FF5500] rounded-sm cursor-pointer"
               />
             </div>
 
             {/* Weekly Performance Report Email */}
-            <div className="flex items-center justify-between p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#E6E2D8] bg-white">
               <div>
-                <div className="font-semibold text-[#0F172A]">Weekly Diagnostic Performance Report</div>
-                <div className="text-[11px] text-[#64748B]">
+                <div className="font-semibold text-[#111111]">Weekly Diagnostic Performance Report</div>
+                <div className="text-[11px] text-[#52525B]">
                   Receive weekly accuracy analysis, weak topics breakdown, and rank trajectory
                 </div>
               </div>
@@ -276,7 +276,7 @@ export const SettingsPage: React.FC = () => {
                 type="checkbox"
                 checked={weeklyDigest}
                 onChange={(e) => setWeeklyDigest(e.target.checked)}
-                className="w-4 h-4 text-[#2563EB] rounded-sm focus:ring-[#2563EB] cursor-pointer"
+                className="w-4 h-4 accent-[#FF5500] rounded-sm cursor-pointer"
               />
             </div>
 
@@ -284,14 +284,14 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Section 3: Aspirant Target & Leaderboard Privacy */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-            <User className="w-4 h-4 text-[#2563EB]" />
+        <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E6E2D8]">
+            <User className="w-4 h-4 text-[#FF5500]" />
             <div>
-              <h2 className="text-sm font-bold text-[#0F172A]">
+              <h2 className="text-sm font-bold text-[#111111]">
                 Target Exam & Candidate Category
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#52525B]">
                 Used for calibrating cutoff benchmarks and comparative all-India percentiles
               </p>
             </div>
@@ -299,13 +299,13 @@ export const SettingsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Target Exam Year
               </label>
               <select
                 value={targetYear}
                 onChange={(e) => setTargetYear(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               >
                 <option value="2026">SSC CGL 2026</option>
                 <option value="2027">SSC CGL 2027</option>
@@ -313,13 +313,13 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Candidate Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               >
                 <option value="UR (Unreserved)">UR (Unreserved)</option>
                 <option value="OBC">OBC (Other Backward Classes)</option>
@@ -330,13 +330,13 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Dream Post Preference
               </label>
               <select
                 value={targetPost}
                 onChange={(e) => setTargetPost(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               >
                 <option value="Assistant Section Officer (MEA)">ASO in Ministry of External Affairs</option>
                 <option value="Income Tax Inspector (CBDT)">Income Tax Inspector (CBDT)</option>
@@ -347,10 +347,10 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-xs">
+          <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#E6E2D8] bg-white text-xs">
             <div>
-              <div className="font-semibold text-[#0F172A]">Leaderboard Anonymity</div>
-              <div className="text-[11px] text-[#64748B]">
+              <div className="font-semibold text-[#111111]">Leaderboard Anonymity</div>
+              <div className="text-[11px] text-[#52525B]">
                 Display your mock scores on the public aspirant leaderboard as "Anonymous Aspirant"
               </div>
             </div>
@@ -358,20 +358,20 @@ export const SettingsPage: React.FC = () => {
               type="checkbox"
               checked={hideFromLeaderboard}
               onChange={(e) => setHideFromLeaderboard(e.target.checked)}
-              className="w-4 h-4 text-[#2563EB] rounded-sm focus:ring-[#2563EB] cursor-pointer"
+              className="w-4 h-4 accent-[#FF5500] rounded-sm cursor-pointer"
             />
           </div>
         </div>
 
         {/* Section 4: Security Credentials */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-            <Lock className="w-4 h-4 text-[#2563EB]" />
+        <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#E6E2D8]">
+            <Lock className="w-4 h-4 text-[#FF5500]" />
             <div>
-              <h2 className="text-sm font-bold text-[#0F172A]">
+              <h2 className="text-sm font-bold text-[#111111]">
                 Account Security & Password
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#52525B]">
                 Update your account password and security credentials
               </p>
             </div>
@@ -379,7 +379,7 @@ export const SettingsPage: React.FC = () => {
 
           <form onSubmit={handlePasswordChange} className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Current Password
               </label>
               <input
@@ -387,12 +387,12 @@ export const SettingsPage: React.FC = () => {
                 placeholder="••••••••"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 New Password
               </label>
               <input
@@ -400,12 +400,12 @@ export const SettingsPage: React.FC = () => {
                 placeholder="••••••••"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111111] mb-1.5">
                 Confirm New Password
               </label>
               <div className="flex gap-2">
@@ -414,11 +414,11 @@ export const SettingsPage: React.FC = () => {
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full p-2.5 rounded-xl border border-[#E6E2D8] bg-white text-[#111111] focus:outline-none focus:border-[#FF5500]"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-semibold transition-colors shrink-0 cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white font-semibold transition-colors shrink-0 cursor-pointer"
                 >
                   Update
                 </button>
@@ -428,24 +428,24 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Section 5: Data Export & Save All Changes */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-white border border-[#E2E8F0] shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-xs">
           <div className="flex items-center gap-2">
             <button
               onClick={handleExportData}
-              className="px-3.5 py-2 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-full border border-[#E6E2D8] bg-white hover:border-[#111111] text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#64748B]" />
+              <Download className="w-3.5 h-3.5 text-[#52525B]" />
               <span>Export Study Record (JSON)</span>
             </button>
           </div>
 
           <button
             onClick={handleSavePreferences}
-            className="px-5 py-2.5 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
           >
             {savedSuccess ? (
               <>
-                <Check className="w-4 h-4 text-emerald-300" />
+                <Check className="w-4 h-4 text-white" />
                 <span>Saved Successfully!</span>
               </>
             ) : (

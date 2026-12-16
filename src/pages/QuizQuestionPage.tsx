@@ -312,13 +312,13 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
     <div className="space-y-4 py-2 select-none">
       
       {/* 1. Examination Top Bar: Subject name, question counts, timer & progress */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-xs">
+      <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           
           <div className="flex items-center gap-3">
             <button
               onClick={() => setActivePage('mock-tests')}
-              className="p-1.5 rounded-md hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0] cursor-pointer"
+              className="p-1.5 rounded-lg bg-white hover:bg-[#F5F3EE] text-[#52525B] hover:text-[#111111] border border-[#E6E2D8] cursor-pointer"
               title="Return to tests list"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -326,15 +326,15 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#2563EB]">
+                <span className="text-xs font-bold text-[#FF5500]">
                   {getSubjectTitle(currentQuestion.subjectId)}
                 </span>
-                <span aria-hidden="true" className="text-[#64748B]">·</span>
-                <span className="text-xs text-[#64748B] font-medium">
+                <span aria-hidden="true" className="text-[#71717A]">·</span>
+                <span className="text-xs text-[#52525B] font-medium">
                   {currentQuestion.topic}
                 </span>
               </div>
-              <h1 className="text-sm font-bold text-[#0F172A] mt-0.5">
+              <h1 className="font-display text-sm font-bold text-[#111111] mt-0.5">
                 {activeTest.title}
               </h1>
             </div>
@@ -343,19 +343,19 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
           <div className="flex items-center gap-4 shrink-0">
             {/* Question Tracker */}
             <div className="text-right">
-              <div className="text-xs font-bold text-[#0F172A] tabular-nums">
+              <div className="text-xs font-bold text-[#111111] tabular-nums">
                 Question {currentQuestionIndex + 1} of {totalQuestions}
               </div>
-              <div className="text-[11px] text-[#64748B]">
+              <div className="text-[11px] text-[#52525B]">
                 {countAnswered} Answered
               </div>
             </div>
 
             {/* Countdown Timer with color-coded alerts */}
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono font-bold text-sm tabular-nums ${
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono font-bold text-sm tabular-nums ${
               isLowTime
                 ? 'bg-red-50 border-red-200 text-[#DC2626] animate-pulse'
-                : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB]'
+                : 'bg-[#FF5500]/10 border-[#FF5500]/30 text-[#FF5500]'
             }`}>
               <Clock className="w-4 h-4" />
               <span>{formatTime(timeRemainingSeconds)}</span>
@@ -364,7 +364,7 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
             {/* Submit Test Button */}
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="px-4 py-2 rounded-md bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs whitespace-nowrap flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs whitespace-nowrap flex items-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Submit Test</span>
@@ -373,9 +373,9 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
         </div>
 
         {/* Progress Bar across examination */}
-        <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden mt-3.5">
+        <div className="w-full h-1.5 bg-[#E6E2D8] rounded-full overflow-hidden mt-3.5">
           <div
-            className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+            className="h-full bg-[#FF5500] rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -387,22 +387,22 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
         {/* Left 3 Cols: Question Card & Four Options */}
         <div className="lg:col-span-3 space-y-4">
           
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-xs space-y-6">
+          <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-6 shadow-xs space-y-6">
             
             {/* Question Header & Marks info */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0] text-xs text-[#64748B]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E2D8] text-xs text-[#52525B]">
               <div className="flex items-center gap-2 font-semibold">
-                <span className="text-[#0F172A] font-bold">Q.{currentQuestionIndex + 1}</span>
+                <span className="text-[#111111] font-bold">Q.{currentQuestionIndex + 1}</span>
                 <span>Tier 1 Standard (+2.0, -0.50)</span>
               </div>
               <div className="flex items-center gap-1 text-[11px]">
                 <span>Difficulty:</span>
-                <span className="font-semibold text-[#0F172A]">{currentQuestion.difficulty}</span>
+                <span className="font-semibold text-[#111111]">{currentQuestion.difficulty}</span>
               </div>
             </div>
 
             {/* Question Text */}
-            <div className="text-base font-medium text-[#0F172A] leading-relaxed">
+            <div className="text-base font-medium text-[#111111] leading-relaxed">
               {currentQuestion.question}
             </div>
 
@@ -418,14 +418,14 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
                     onClick={() => handleSelectOption(optIdx)}
                     className={`w-full p-4 rounded-xl border text-left transition-all flex items-start gap-3.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#EFF6FF] border-[#2563EB] ring-1 ring-[#2563EB] text-[#0F172A]'
-                        : 'bg-white border-[#E2E8F0] hover:border-[#2563EB]/50 hover:bg-[#F8FAFC] text-[#0F172A]'
+                        ? 'bg-[#FF5500]/10 border-[#FF5500] ring-1 ring-[#FF5500] text-[#111111]'
+                        : 'bg-white border-[#E6E2D8] hover:border-[#FF5500]/60 text-[#111111]'
                     }`}
                   >
                     <span className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
                       isSelected
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]'
+                        ? 'bg-[#FF5500] text-white'
+                        : 'bg-[#F5F3EE] text-[#52525B] border border-[#E6E2D8]'
                     }`}>
                       {optionLabel}
                     </span>
@@ -441,12 +441,12 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
           </div>
 
           {/* Bottom Action Controls Bar */}
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
             
             <div className="flex items-center gap-2">
               <button
                 onClick={handleMarkForReview}
-                className="px-3 py-2 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-full border border-[#E6E2D8] bg-white hover:border-[#111111] text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Flag className="w-3.5 h-3.5 text-[#F59E0B]" />
                 <span>Mark for Review & Next</span>
@@ -454,7 +454,7 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
 
               <button
                 onClick={handleClearResponse}
-                className="px-3 py-2 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#64748B] hover:text-[#DC2626] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-full border border-[#E6E2D8] bg-white hover:border-rose-300 text-[#52525B] hover:text-[#DC2626] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Clear Response</span>
@@ -465,7 +465,7 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
               <button
                 onClick={handlePreviousQuestion}
                 disabled={currentQuestionIndex === 0}
-                className="px-3.5 py-2 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition-colors flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="px-4 py-2 rounded-full border border-[#E6E2D8] bg-white hover:border-[#111111] text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Previous</span>
@@ -473,7 +473,7 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
 
               <button
                 onClick={handleSaveAndNext}
-                className="px-4 py-2 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-bold transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
               >
                 <span>Save & Next</span>
                 <ChevronRight className="w-4 h-4" />
@@ -485,15 +485,15 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
         </div>
 
         {/* Right Col: Question Navigator Palette */}
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-xs space-y-4">
+        <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-4 shadow-xs space-y-4">
           
-          <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
-            <span className="text-xs font-bold text-[#0F172A]">Question Palette</span>
-            <span className="text-[11px] text-[#64748B]">{totalQuestions} Total</span>
+          <div className="flex items-center justify-between pb-3 border-b border-[#E6E2D8]">
+            <span className="text-xs font-bold text-[#111111]">Question Palette</span>
+            <span className="text-[11px] text-[#52525B]">{totalQuestions} Total</span>
           </div>
 
           {/* Palette Status Legend */}
-          <div className="grid grid-cols-2 gap-2 text-[10px] text-[#64748B]">
+          <div className="grid grid-cols-2 gap-2 text-[10px] text-[#52525B]">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-[#16A34A] text-white flex items-center justify-center font-bold text-[8px]">✓</span>
               <span>Answered ({countAnswered})</span>
@@ -507,7 +507,7 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
               <span>Marked Review ({countMarked})</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-sm bg-[#E2E8F0] text-[#64748B] flex items-center justify-center font-bold text-[8px]">-</span>
+              <span className="w-3 h-3 rounded-sm bg-[#E6E2D8] text-[#52525B] flex items-center justify-center font-bold text-[8px]">-</span>
               <span>Not Visited ({countNotVisited})</span>
             </div>
           </div>
@@ -519,7 +519,7 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
                 const status = questionStatuses[q.id] || 'not-visited';
                 const isCurrent = idx === currentQuestionIndex;
 
-                let bgClass = 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]';
+                let bgClass = 'bg-white text-[#52525B] border-[#E6E2D8]';
                 if (status === 'answered') {
                   bgClass = 'bg-[#16A34A] text-white border-[#16A34A]';
                 } else if (status === 'not-answered') {
@@ -532,8 +532,8 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
                   <button
                     key={q.id}
                     onClick={() => handleJumpToQuestion(idx)}
-                    className={`h-8 rounded-md text-xs font-bold border transition-transform flex items-center justify-center cursor-pointer ${bgClass} ${
-                      isCurrent ? 'ring-2 ring-[#0F172A] scale-105' : ''
+                    className={`h-8 rounded-lg text-xs font-bold border transition-transform flex items-center justify-center cursor-pointer ${bgClass} ${
+                      isCurrent ? 'ring-2 ring-[#111111] scale-105' : ''
                     }`}
                   >
                     {idx + 1}
@@ -544,10 +544,10 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
           </div>
 
           {/* Quick Submit Test Action */}
-          <div className="pt-3 border-t border-[#E2E8F0]">
+          <div className="pt-3 border-t border-[#E6E2D8]">
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="w-full py-2 px-3 rounded-md bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-3 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Submit Entire Examination</span>
@@ -560,57 +560,57 @@ export const QuizQuestionPage: React.FC<QuizQuestionPageProps> = ({
 
       {/* Submit Confirmation Modal */}
       {showSubmitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 backdrop-blur-xs p-4">
-          <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 max-w-md w-full shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D0D0D]/70 backdrop-blur-xs p-4">
+          <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
             
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#FF5500]/10 text-[#FF5500] flex items-center justify-center">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">
+                <h3 className="text-base font-bold text-[#111111]">
                   Submit Examination?
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#52525B]">
                   Are you sure you want to end this test session?
                 </p>
               </div>
             </div>
 
             {/* Test Summary Table */}
-            <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2 text-xs">
+            <div className="p-3.5 rounded-xl bg-white border border-[#E6E2D8] space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Total Questions:</span>
-                <span className="font-bold text-[#0F172A] tabular-nums">{totalQuestions}</span>
+                <span className="text-[#52525B]">Total Questions:</span>
+                <span className="font-bold text-[#111111] tabular-nums">{totalQuestions}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Answered Questions:</span>
+                <span className="text-[#52525B]">Answered Questions:</span>
                 <span className="font-bold text-[#16A34A] tabular-nums">{countAnswered}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Marked for Review:</span>
+                <span className="text-[#52525B]">Marked for Review:</span>
                 <span className="font-bold text-[#8B5CF6] tabular-nums">{countMarked}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">Not Answered:</span>
+                <span className="text-[#52525B]">Not Answered:</span>
                 <span className="font-bold text-[#DC2626] tabular-nums">{totalQuestions - countAnswered}</span>
               </div>
-              <div className="flex items-center justify-between pt-1 border-t border-[#E2E8F0]">
-                <span className="text-[#64748B]">Time Remaining:</span>
-                <span className="font-bold text-[#2563EB] font-mono tabular-nums">{formatTime(timeRemainingSeconds)}</span>
+              <div className="flex items-center justify-between pt-1 border-t border-[#E6E2D8]">
+                <span className="text-[#52525B]">Time Remaining:</span>
+                <span className="font-bold text-[#FF5500] font-mono tabular-nums">{formatTime(timeRemainingSeconds)}</span>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 onClick={() => setShowSubmitModal(false)}
-                className="px-4 py-2 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-full border border-[#E6E2D8] bg-white hover:border-[#111111] text-[#111111] text-xs font-semibold transition-colors cursor-pointer"
               >
                 Return to Test
               </button>
               <button
                 onClick={handleSubmitTest}
-                className="px-4 py-2 rounded-md bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                className="px-5 py-2 rounded-full bg-[#16A34A] hover:bg-green-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
               >
                 Yes, Final Submit
               </button>

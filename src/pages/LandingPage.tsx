@@ -1,21 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { 
-  GraduationCap, 
-  Target, 
-  Award, 
-  BarChart3, 
-  BookOpen, 
   ArrowRight, 
-  Users, 
-  HelpCircle, 
-  Clock, 
-  ShieldCheck, 
-  Check,
-  Brain,
-  Globe,
-  Sparkles
+  ArrowLeft, 
+  ArrowDown, 
+  Play, 
+  Award, 
+  Sparkles, 
+  BookOpen, 
+  BarChart3,
+  Target,
+  Brain
 } from 'lucide-react';
+
+import heroScholarImg from '../assets/images/hero_scholar_motion_1797409454072.jpg';
+import aboutPortalImg from '../assets/images/about_portal_monolith_1797409453947.jpg';
+import moduleWaveImg from '../assets/images/module_liquid_wave_1797409453392.jpg';
+import moduleSphereImg from '../assets/images/module_energy_sphere_1797409452638.jpg';
+import trackHorizonImg from '../assets/images/track_horizon_monument_1797409456265.jpg';
+import processTorusImg from '../assets/images/process_orbital_torus_1797409453366.jpg';
 
 interface LandingPageProps {
   onStartPreparation: () => void;
@@ -23,315 +26,614 @@ interface LandingPageProps {
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onStartPreparation, onTakeMockTest }) => {
-  const { setActivePage } = useApp();
+  const { setActivePage, setActiveSubjectFilter, isAuthenticated } = useApp();
+  const [trackOffset, setTrackOffset] = useState(0);
 
-  const subjects = [
+  const studyTracks = [
     {
       id: 'quantitative-aptitude',
       title: 'Quantitative Aptitude',
-      topicsCount: 28,
-      questionsCount: 1450,
-      desc: 'Arithmetic, Algebra, Geometry, Mensuration, Trigonometry, and Data Interpretation shortcuts.'
+      subtitle: '28 Topics · 1,450 Qs',
+      image: trackHorizonImg,
     },
     {
       id: 'reasoning',
-      title: 'General Intelligence & Reasoning',
-      topicsCount: 22,
-      questionsCount: 1200,
-      desc: 'Analogies, Syllogisms, Coding-Decoding, Non-verbal series, and analytical puzzles.'
+      title: 'General Intelligence',
+      subtitle: '22 Topics · 1,200 Qs',
+      image: aboutPortalImg,
     },
     {
       id: 'english',
       title: 'English Language',
-      topicsCount: 20,
-      questionsCount: 1350,
-      desc: 'Reading Comprehension, Error Detection, Vocabulary roots, Idioms, and Grammar rules.'
+      subtitle: '20 Topics · 1,350 Qs',
+      image: moduleSphereImg,
     },
     {
       id: 'general-awareness',
       title: 'General Awareness',
-      topicsCount: 34,
-      questionsCount: 1800,
-      desc: 'Indian Polity & Articles, Modern History, Geography, Economy, Science, and Current Affairs.'
+      subtitle: '34 Topics · 1,800 Qs',
+      image: processTorusImg,
     }
   ];
 
-  const pillarCards = [
-    {
-      title: 'CBT Examination Engine',
-      desc: 'Official examination simulation with question palette, sectional timers, negative marking (-0.50), and percentile ranking.',
-      icon: Award
-    },
-    {
-      title: 'Topic-Wise Question Bank',
-      desc: 'Over 5,000 verified practice questions with complete step-by-step solutions and mathematical shortcut tricks.',
-      icon: HelpCircle
-    },
-    {
-      title: 'Performance Analytics',
-      desc: 'Deep diagnostic feedback showing weak area detection, speed per question, and accuracy progression curves.',
-      icon: BarChart3
-    },
-    {
-      title: 'Structured Revision Notes',
-      desc: 'Curated formula pocket guides, static GK summary sheets, and high-frequency English vocabulary.',
-      icon: BookOpen
-    }
+  const visibleTracks = [
+    studyTracks[trackOffset % studyTracks.length],
+    studyTracks[(trackOffset + 1) % studyTracks.length],
+    studyTracks[(trackOffset + 2) % studyTracks.length]
   ];
 
-  const testimonials = [
-    {
-      name: 'Pooja Verma',
-      post: 'Assistant Section Officer (MEA) · AIR 42, SSC CGL',
-      comment: 'The full-length mock tests and authentic negative marking simulation helped me improve my score from 132 to 168.5 in Tier-1.'
-    },
-    {
-      name: 'Rohan Deshmukh',
-      post: 'GST Inspector · AIR 118, SSC CGL',
-      comment: 'The topic-wise practice sets and shortcut tricks for Quantitative Aptitude eliminated my calculation bottlenecks.'
-    },
-    {
-      name: 'Sneha Roy',
-      post: 'Income Tax Inspector · Selected 2024',
-      comment: 'The revision notes and instant solution reviews made my daily study routine structured and highly consistent.'
-    }
-  ];
+  const handleOpenTrack = (subjectId: string) => {
+    setActiveSubjectFilter(subjectId);
+    setActivePage('subjects');
+  };
 
   return (
-    <div className="space-y-16 py-6 max-w-6xl mx-auto">
+    <div className="relative bg-[#F5F3EE] text-[#111111] overflow-hidden">
       
-      {/* 1. Hero Section: Clean, restrained, authoritative EdTech visual style */}
-      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-8 sm:p-12 shadow-xs">
-        <div className="max-w-3xl space-y-5">
+      {/* Delicate Editorial Orbital Background Lines */}
+      <svg
+        className="pointer-events-none absolute inset-x-0 top-0 w-full h-[1400px] opacity-[0.07]"
+        viewBox="0 0 1440 1400"
+        fill="none"
+        preserveAspectRatio="xMidYMin slice"
+        aria-hidden="true"
+      >
+        <path d="M-80 260 C 320 40, 920 520, 1520 140" stroke="#111111" strokeWidth="1.2" />
+        <path d="M-100 720 C 420 540, 880 980, 1540 690" stroke="#111111" strokeWidth="1.2" />
+        <circle cx="1030" cy="280" r="240" stroke="#111111" strokeWidth="1" />
+      </svg>
+
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 space-y-24 sm:space-y-28">
+
+        {/* ============================================================= */}
+        {/* 1. HERO SPLIT SECTION                                         */}
+        {/* ============================================================= */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6 min-h-[540px]">
           
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#2563EB]">
-            <span>Staff Selection Commission</span>
-            <span aria-hidden="true">·</span>
-            <span>SSC CGL 2026-2027 Examination</span>
+          {/* Left Copy Column */}
+          <div className="lg:col-span-6 space-y-6 z-10">
+            <div className="flex items-center gap-3">
+              <span className="editorial-rule" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5C5B57]">
+                SSC CGL 2026 Studio
+              </span>
+            </div>
+
+            <h1 className="font-display font-black uppercase tracking-[-0.035em] leading-[0.93] text-[clamp(2.9rem,6vw,5.25rem)] text-[#111111] text-balance">
+              MAKE
+              <br />
+              EVERY MARK
+              <br />
+              <span className="text-[#FF5500]">COUNT.</span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#5C5B57] leading-relaxed max-w-md">
+              A focused exam preparation portal turning daily concept drills and authentic CBT mocks into top Tier-I & Tier-II ranks.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                onClick={onTakeMockTest}
+                className="px-6 py-3 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2.5 cursor-pointer"
+              >
+                <span>Start Mock Test</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => setActivePage('subjects')}
+                className="inline-flex items-center gap-3 text-xs sm:text-sm font-semibold text-[#111111] hover:text-[#FF5500] transition-colors cursor-pointer group"
+              >
+                <span className="w-10 h-10 rounded-full border border-[#111111]/25 group-hover:border-[#FF5500] flex items-center justify-center transition-colors">
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                </span>
+                <span>Explore Syllabus</span>
+              </button>
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F172A] leading-tight text-balance">
-            The Comprehensive Preparation Platform for SSC CGL Aspirants
-          </h1>
+          {/* Right Artwork Column */}
+          <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end">
+            <div className="relative w-full max-w-[490px] aspect-square flex items-center justify-center">
+              <img
+                src={heroScholarImg}
+                alt="Focused SSC CGL aspirant surrounded by kinetic light trails"
+                className="w-full h-full object-cover rounded-3xl mix-blend-multiply select-none"
+              />
 
-          <p className="text-sm sm:text-base text-[#64748B] leading-relaxed max-w-2xl">
-            Master Quantitative Aptitude, Reasoning, English, and General Awareness through authentic CBT computer-based mock tests, verified question banks, and detailed performance analytics.
-          </p>
+              {/* Subtle 01 / 03 index rail matching reference */}
+              <div className="hidden sm:flex flex-col items-center gap-2 absolute -right-2 top-1/2 -translate-y-1/2 text-[#111111]">
+                <span className="font-mono text-xs font-bold leading-none">01</span>
+                <span className="font-mono text-[10px] text-[#5C5B57] leading-none">03</span>
+                <span className="w-px h-10 bg-[#111111]/20 my-1" />
+                <a
+                  href="#about-portal"
+                  aria-label="Scroll to overview"
+                  className="text-[#111111]/60 hover:text-[#FF5500] transition-colors"
+                >
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              onClick={() => setActivePage('dashboard')}
-              className="px-6 py-3 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
+        {/* ============================================================= */}
+        {/* 2. ABOUT / PORTAL OVERVIEW SPLIT                              */}
+        {/* ============================================================= */}
+        <section id="about-portal" className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+          
+          {/* Left Architectural Sun Image Card */}
+          <div className="lg:col-span-5">
+            <div
+              onClick={onStartPreparation}
+              className="relative rounded-3xl overflow-hidden bg-[#111111] aspect-[16/11] cursor-pointer group border border-[#111111]/10"
             >
-              <span>Go to Student Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              <img
+                src={aboutPortalImg}
+                alt="Minimalist architectural corridor leading to glowing sun"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/25" />
+              <div className="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111111]/85 text-white text-[11px] font-medium">
+                <span className="w-2 h-2 rounded-full bg-[#FF5500]" />
+                <span>Tier-I & II Workspace</span>
+              </div>
+            </div>
+          </div>
 
-            <button
+          {/* Right Overview Copy & Key Metrics */}
+          <div className="lg:col-span-7 flex gap-6 items-start">
+            <div className="flex-1 space-y-5">
+              <div className="flex items-center gap-3">
+                <span className="editorial-rule" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5C5B57]">
+                  About Preparation Portal
+                </span>
+              </div>
+
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.12] text-balance">
+                We are an exam studio built on precision and{' '}
+                <span className="text-[#FF5500]">consistency.</span>
+              </h2>
+
+              <p className="text-sm text-[#5C5B57] leading-relaxed max-w-xl">
+                Every mock test, solved previous-year paper, and instant AI doubt breakdown is structured to eliminate calculation bottlenecks and build exam-day speed.
+              </p>
+
+              {/* Clean unboxed metrics */}
+              <div className="grid grid-cols-3 gap-6 pt-3 max-w-md">
+                <div>
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#111111] tabular-nums">
+                    5,000+
+                  </div>
+                  <div className="text-[11px] text-[#5C5B57] mt-0.5">
+                    Solved Questions
+                  </div>
+                </div>
+                <div>
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#111111] tabular-nums">
+                    100+
+                  </div>
+                  <div className="text-[11px] text-[#5C5B57] mt-0.5">
+                    CBT Mock Sets
+                  </div>
+                </div>
+                <div>
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#111111] tabular-nums">
+                    100%
+                  </div>
+                  <div className="text-[11px] text-[#5C5B57] mt-0.5">
+                    Syllabus Focus
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Signature Orange 8-point Asterisk Motif */}
+            <div className="hidden sm:flex flex-col items-center gap-4 pt-2 shrink-0" aria-hidden="true">
+              <svg className="w-11 h-11 text-[#FF5500]" viewBox="0 0 48 48" fill="none">
+                <path d="M24 4v40M4 24h40M9.86 9.86l28.28 28.28M38.14 9.86L9.86 38.14" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+              </svg>
+              <span className="w-px h-20 bg-[#111111]/15" />
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================= */}
+        {/* 3. CORE MODULES / SERVICES ROW                                */}
+        {/* ============================================================= */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+          
+          {/* Left Section Intro */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="flex items-center gap-3">
+              <span className="editorial-rule" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5C5B57]">
+                Core Modules
+              </span>
+            </div>
+
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.12] text-balance">
+              From concept to rank —{' '}
+              <span className="text-[#FF5500]">we cover it all.</span>
+            </h2>
+
+            <div className="pt-1">
+              <button
+                onClick={onStartPreparation}
+                className="px-5 py-2.5 rounded-full border border-[#111111]/25 hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
+              >
+                <span>Open Student Dashboard</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Right 3 Sculptural Cards */}
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+            
+            {/* Module 1: CBT Mock Arena */}
+            <div
               onClick={() => setActivePage('mock-tests')}
-              className="px-6 py-3 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+              className="group rounded-3xl bg-[#FAF8F4] border border-[#111111]/8 overflow-hidden flex flex-col justify-between min-h-[285px] cursor-pointer hover:border-[#FF5500]/50 transition-colors"
             >
-              <Award className="w-4 h-4 text-[#2563EB]" />
-              <span>Take Free Mock Test</span>
-            </button>
+              <div className="p-5 space-y-3">
+                <div className="w-8 h-8 rounded-full bg-[#111111] text-white flex items-center justify-center">
+                  <Award className="w-4 h-4" />
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-display font-bold text-base text-[#111111] leading-snug">
+                      CBT Mock
+                      <br />
+                      Exam Engine
+                    </h3>
+                    <p className="text-[11px] text-[#5C5B57] mt-1 leading-relaxed">
+                      100 Qs · 60 mins with -0.50 negative marking.
+                    </p>
+                  </div>
+                  <span className="w-7 h-7 rounded-full bg-[#111111] group-hover:bg-[#FF5500] text-white flex items-center justify-center shrink-0 transition-colors mt-1">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+              <div className="h-32 w-full overflow-hidden">
+                <img
+                  src={moduleWaveImg}
+                  alt="Abstract monochrome wave with orange highlights"
+                  className="w-full h-full object-cover object-bottom transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            </div>
+
+            {/* Module 2 (Slightly Elevated Dark Card): Practice & PYQs */}
+            <div
+              onClick={() => setActivePage('pyq')}
+              className="group rounded-3xl bg-[#111111] text-white border border-[#111111] overflow-hidden flex flex-col justify-between min-h-[285px] sm:-translate-y-4 cursor-pointer"
+            >
+              <div className="p-5 space-y-3">
+                <div className="w-8 h-8 rounded-full bg-white text-[#111111] flex items-center justify-center">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-display font-bold text-base text-white leading-snug">
+                      Topic Drills
+                      <br />
+                      &amp; Solved PYQs
+                    </h3>
+                    <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
+                      Step-by-step shortcuts &amp; formula vaults.
+                    </p>
+                  </div>
+                  <span className="w-7 h-7 rounded-full bg-[#FF5500] text-white flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5 mt-1">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+              <div className="h-32 w-full overflow-hidden relative">
+                <img
+                  src={trackHorizonImg}
+                  alt="Glowing horizon silhouette"
+                  className="w-full h-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#111111] via-transparent to-transparent h-8" />
+              </div>
+            </div>
+
+            {/* Module 3: AI Doubt Support */}
+            <div
+              onClick={() => setActivePage('ai-tutor')}
+              className="group rounded-3xl bg-[#FAF8F4] border border-[#111111]/8 overflow-hidden flex flex-col justify-between min-h-[285px] cursor-pointer hover:border-[#FF5500]/50 transition-colors"
+            >
+              <div className="p-5 space-y-3">
+                <div className="w-8 h-8 rounded-full bg-[#111111] text-white flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-[#FF5500]" />
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-display font-bold text-base text-[#111111] leading-snug">
+                      AI Doubt
+                      <br />
+                      Support Center
+                    </h3>
+                    <p className="text-[11px] text-[#5C5B57] mt-1 leading-relaxed">
+                      Instant OCR &amp; topper trick breakdowns.
+                    </p>
+                  </div>
+                  <span className="w-7 h-7 rounded-full bg-[#111111] group-hover:bg-[#FF5500] text-white flex items-center justify-center shrink-0 transition-colors mt-1">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+              <div className="h-32 w-full overflow-hidden">
+                <img
+                  src={moduleSphereImg}
+                  alt="Obsidian sphere glowing with orange energy"
+                  className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* ============================================================= */}
+        {/* 4. SELECTED TRACKS / SUBJECTS SHOWCASE                        */}
+        {/* ============================================================= */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
+          
+          {/* Left Title + Track Switcher */}
+          <div className="lg:col-span-4 space-y-5">
+            <div className="flex items-center gap-3">
+              <span className="editorial-rule" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5C5B57]">
+                Curriculum Tracks
+              </span>
+            </div>
+
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.12] text-balance">
+              Subjects We Help You{' '}
+              <span className="text-[#FF5500]">Master.</span>
+            </h2>
+
+            <div className="flex items-center gap-2.5 pt-1">
+              <button
+                onClick={() => setTrackOffset((prev) => (prev - 1 + studyTracks.length) % studyTracks.length)}
+                className="w-10 h-10 rounded-full border border-[#111111]/20 hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Previous subject track"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setTrackOffset((prev) => (prev + 1) % studyTracks.length)}
+                className="w-10 h-10 rounded-full border border-[#111111]/20 hover:bg-[#111111] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Next subject track"
+              >
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          {/* Trust stats */}
-          <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-[#E2E8F0] text-xs text-[#64748B]">
-            <div>
-              <span className="font-bold text-[#0F172A] tabular-nums">5,000+</span> Practice Questions
-            </div>
-            <span aria-hidden="true" className="text-[#E2E8F0]">|</span>
-            <div>
-              <span className="font-bold text-[#0F172A] tabular-nums">100 Qs / 60 Mins</span> Real CBT Pattern
-            </div>
-            <span aria-hidden="true" className="text-[#E2E8F0]">|</span>
-            <div>
-              <span className="font-bold text-[#16A34A]">Verified</span> Step-by-Step Solutions
+          {/* Right 3 Dark Visual Cards */}
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {visibleTracks.map((track) => (
+              <div
+                key={track.id}
+                onClick={() => handleOpenTrack(track.id)}
+                className="group relative aspect-[4/4.3] rounded-3xl overflow-hidden bg-[#111111] cursor-pointer"
+              >
+                <img
+                  src={track.image}
+                  alt={track.title}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                {/* Scrim for guaranteed legibility */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-[#0D0D0D]/45 to-transparent" />
+
+                <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-sm text-white truncate">
+                      {track.title}
+                    </h3>
+                    <p className="text-[11px] text-neutral-300 truncate mt-0.5">
+                      {track.subtitle}
+                    </p>
+                  </div>
+                  <span className="w-7 h-7 rounded-full bg-white text-[#111111] group-hover:bg-[#FF5500] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ============================================================= */}
+        {/* 5. SIMPLE PROCESS ROW                                         */}
+        {/* ============================================================= */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+          
+          {/* Left Floating Orbital Ring Artwork */}
+          <div className="lg:col-span-4 flex justify-center">
+            <div className="w-full max-w-[300px] aspect-square">
+              <img
+                src={processTorusImg}
+                alt="3D black orbital ring with glowing orange accent path"
+                className="w-full h-full object-cover rounded-3xl mix-blend-multiply"
+              />
             </div>
           </div>
 
-        </div>
-      </section>
+          {/* Center Process Heading */}
+          <div className="lg:col-span-4 space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="editorial-rule" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#5C5B57]">
+                Our Process
+              </span>
+            </div>
 
-      {/* 2. Four Core Subjects Breakdown */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <div className="text-xs font-semibold text-[#2563EB]">Complete Curriculum Coverage</div>
-            <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-1">
-              Tier-1 & Tier-2 Subject Modules
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111111] leading-[1.1] text-balance">
+              A Simple Process. A Big{' '}
+              <span className="text-[#FF5500]">Impact.</span>
             </h2>
           </div>
 
-          <button
-            onClick={() => setActivePage('subjects')}
-            className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
-          >
-            Explore Full Syllabus →
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {subjects.map(s => (
-            <div
-              key={s.id}
-              className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs flex flex-col justify-between hover:border-[#2563EB]/60 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#64748B] mb-2">
-                  <span>{s.topicsCount} Topics</span>
-                  <span>{s.questionsCount} Qs</span>
+          {/* Right Numbered Steps 01 / 02 / 03 */}
+          <div className="lg:col-span-4 space-y-5">
+            {[
+              {
+                num: '01',
+                title: 'Diagnose',
+                desc: 'Attempt a full-length CBT mock to spot weak chapters immediately.'
+              },
+              {
+                num: '02',
+                title: 'Practice',
+                desc: 'Drill targeted PYQs and resolve doubts with step-by-step shortcuts.'
+              },
+              {
+                num: '03',
+                title: 'Qualify',
+                desc: 'Track accuracy and speed curves steadily above cutoff benchmarks.'
+              }
+            ].map((step) => (
+              <div key={step.num} className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-full border border-[#111111]/20 flex items-center justify-center font-mono text-xs font-bold text-[#111111] shrink-0">
+                  {step.num}
                 </div>
-
-                <h3 className="font-bold text-sm text-[#0F172A]">
-                  {s.title}
-                </h3>
-
-                <p className="text-xs text-[#64748B] mt-2 leading-relaxed">
-                  {s.desc}
-                </p>
+                <div>
+                  <h3 className="font-display font-bold text-sm text-[#111111]">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs text-[#5C5B57] mt-0.5 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
               </div>
+            ))}
+          </div>
+        </section>
 
-              <div className="mt-4 pt-3 border-t border-[#E2E8F0]">
-                <button
-                  onClick={() => setActivePage('subjects')}
-                  className="w-full py-1.5 rounded-md bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#2563EB] text-xs font-semibold transition-colors flex items-center justify-center gap-1 cursor-pointer border border-[#E2E8F0]"
-                >
-                  <span>View Topics</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+        {/* ============================================================= */}
+        {/* 6. DARK ROUNDED CTA BANNER                                    */}
+        {/* ============================================================= */}
+        <section className="relative rounded-3xl bg-[#0D0D0D] text-white px-7 py-9 sm:px-12 sm:py-11 overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+          
+          {/* Subtle glowing orange star flare */}
+          <div
+            className="pointer-events-none absolute right-[24%] top-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-[radial-gradient(circle,rgba(255,85,0,0.45)_0%,transparent_68%)]"
+            aria-hidden="true"
+          />
 
-      {/* 3. Platform Capabilities */}
-      <section className="space-y-6">
-        <div>
-          <div className="text-xs font-semibold text-[#2563EB]">Engineered for Preparation</div>
-          <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-1">
-            Built Strictly for Exam Success
-          </h2>
-          <p className="text-xs text-[#64748B] mt-1">
-            Every feature designed to eliminate exam friction, improve accuracy, and accelerate mental calculation.
-          </p>
-        </div>
+          <div className="relative space-y-2 max-w-xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
+              Let&apos;s Build Your{' '}
+              <span className="text-[#FF5500]">Top Rank</span> Together.
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
+              Ready to sharpen your speed? Enter the CBT arena, study vault, and AI doubt center right away.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {pillarCards.map((card, idx) => {
-            const Icon = card.icon;
-            return (
-              <div
-                key={idx}
-                className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-2.5"
+          <div className="relative flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              onClick={() => setActivePage(isAuthenticated ? 'dashboard' : 'register')}
+              className="px-6 py-3 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+            >
+              <span>{isAuthenticated ? 'Open Workspace' : 'Create Free Account'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            {!isAuthenticated && (
+              <button
+                onClick={() => setActivePage('login')}
+                className="px-5 py-3 rounded-full border border-white/20 hover:bg-white/10 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
-                  <Icon className="w-4 h-4" />
-                </div>
-                <h3 className="font-bold text-sm text-[#0F172A]">
-                  {card.title}
-                </h3>
-                <p className="text-xs text-[#64748B] leading-relaxed">
-                  {card.desc}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+                Student Login
+              </button>
+            )}
+          </div>
+        </section>
 
-      {/* 4. Social Proof & Candidate Outcomes */}
-      <section className="bg-white border border-[#E2E8F0] rounded-2xl p-8 sm:p-10 shadow-xs space-y-6">
-        <div>
-          <div className="text-xs font-semibold text-[#2563EB]">Aspirant Success Stories</div>
-          <h2 className="text-xl font-bold text-[#0F172A] mt-1">
-            Recommended by Selected Officers
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {testimonials.map((t, idx) => (
-            <div
-              key={idx}
-              className="p-5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex flex-col justify-between"
-            >
-              <p className="text-xs text-[#0F172A] leading-relaxed italic">
-                "{t.comment}"
-              </p>
-
-              <div className="mt-4 pt-3 border-t border-[#E2E8F0]">
-                <div className="font-bold text-xs text-[#0F172A]">{t.name}</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">{t.post}</div>
-              </div>
+        {/* ============================================================= */}
+        {/* 7. CLEAN MINIMAL FOOTER                                       */}
+        {/* ============================================================= */}
+        <footer className="pt-8 border-t border-[#111111]/10 space-y-5">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-5">
+            
+            {/* Brand */}
+            <div className="flex items-center gap-2.5">
+              <svg className="w-6 h-6 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <path d="M5 7h8.5c3.5 0 5.5 1.8 5.5 4.8 0 2.1-1.1 3.7-3 4.3L22 25h-5.2l-5-8.2H9.5V25H5V7zm4.5 3.6v3.8h3.7c1.4 0 2.2-.7 2.2-1.9s-.8-1.9-2.2-1.9H9.5z" fill="#111111" />
+                <path d="M22.5 7H27v13.8L22.5 25V7z" fill="#FF5500" />
+              </svg>
+              <span className="font-display font-bold text-sm text-[#111111]">
+                SSC CGL Portal
+              </span>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* 5. Final Call to Action */}
-      <section className="bg-[#0F172A] rounded-2xl p-8 sm:p-12 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
-        <div className="space-y-2 max-w-xl">
-          <h2 className="text-2xl font-bold tracking-tight">
-            Begin Your SSC CGL Preparation Today
-          </h2>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            Take a diagnostic mock test, discover your current section-wise accuracy, and receive a customized study schedule.
-          </p>
-        </div>
+            {/* Footer Nav Links */}
+            <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-[#5C5B57]">
+              <button onClick={() => setActivePage('subjects')} className="hover:text-[#FF5500] transition-colors cursor-pointer">
+                Syllabus
+              </button>
+              <button onClick={() => setActivePage('practice')} className="hover:text-[#FF5500] transition-colors cursor-pointer">
+                Practice Bank
+              </button>
+              <button onClick={() => setActivePage('mock-tests')} className="hover:text-[#FF5500] transition-colors cursor-pointer">
+                Mock Tests
+              </button>
+              <button onClick={() => setActivePage('study-materials')} className="hover:text-[#FF5500] transition-colors cursor-pointer">
+                Revision Notes
+              </button>
+              <button onClick={() => setActivePage('ai-tutor')} className="hover:text-[#FF5500] transition-colors cursor-pointer">
+                AI Doubt Center
+              </button>
+            </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            onClick={() => setActivePage('register')}
-            className="px-5 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-600 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-          >
-            Create Free Account
-          </button>
-          <button
-            onClick={() => setActivePage('login')}
-            className="px-5 py-2.5 rounded-lg border border-slate-700 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Student Login
-          </button>
-        </div>
-      </section>
-
-      {/* 6. Portal Footer */}
-      <footer className="pt-8 pb-12 border-t border-slate-200 mt-12 text-slate-500 text-xs">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-blue-600" />
-            <span className="font-bold text-slate-800">SSC CGL Examination Preparation Portal</span>
-            <span className="text-[11px] text-slate-400">· Comprehensive Tier-1 & Tier-2 Suite</span>
+            {/* Quick Feature Icons */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setActivePage('subjects')}
+                title="Subjects"
+                className="w-8 h-8 rounded-full border border-[#111111]/15 hover:border-[#FF5500] hover:text-[#FF5500] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Target className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setActivePage('mock-tests')}
+                title="CBT Mock Tests"
+                className="w-8 h-8 rounded-full border border-[#111111]/15 hover:border-[#FF5500] hover:text-[#FF5500] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Award className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setActivePage('analytics')}
+                title="Analytics"
+                className="w-8 h-8 rounded-full border border-[#111111]/15 hover:border-[#FF5500] hover:text-[#FF5500] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => setActivePage('ai-tutor')}
+                title="AI Doubt Solver"
+                className="w-8 h-8 rounded-full border border-[#111111]/15 hover:border-[#FF5500] hover:text-[#FF5500] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Brain className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-6 text-[11px]">
-            <button onClick={() => setActivePage('subjects')} className="hover:text-blue-600 transition-colors cursor-pointer">
-              Syllabus
-            </button>
-            <button onClick={() => setActivePage('practice')} className="hover:text-blue-600 transition-colors cursor-pointer">
-              Practice Bank
-            </button>
-            <button onClick={() => setActivePage('mock-tests')} className="hover:text-blue-600 transition-colors cursor-pointer">
-              Mock Tests
-            </button>
-            <button onClick={() => setActivePage('study-materials')} className="hover:text-blue-600 transition-colors cursor-pointer">
-              Revision Notes
-            </button>
+          <div className="text-center sm:text-left flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#5C5B57] gap-2">
+            <p>© 2026 SSC CGL Preparation Portal. Structured for Tier-I &amp; Tier-II CBT mastery.</p>
+            <span>Encrypted Session · Firebase Auth Protected</span>
           </div>
-        </div>
+        </footer>
 
-        <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
-          <p>© 2026 SSC CGL Portal. All exam patterns conform to official staff selection standards.</p>
-          <div className="flex items-center gap-3">
-            <span>Encrypted Token Verification</span>
-            <span>·</span>
-            <span>Firebase Auth Protected</span>
-          </div>
-        </div>
-      </footer>
-
+      </div>
     </div>
   );
 };

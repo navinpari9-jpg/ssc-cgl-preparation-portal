@@ -154,7 +154,7 @@ export const AITutorPage: React.FC = () => {
     }
   }, []);
 
-  // Handle image upload from file or paste
+  // Handle image upload from file or paste (with fast client-side compression for low latency)
   const handleImageFile = (file: File) => {
     if (!file.type.startsWith('image/')) {
       showToast({ type: 'error', message: 'Please upload an image file (PNG, JPG, WEBP).' });
@@ -166,10 +166,37 @@ export const AITutorPage: React.FC = () => {
     }
     const reader = new FileReader();
     reader.onload = (e) => {
-      const result = e.target?.result as string;
-      setAttachedImage(result);
-      setImageMimeType(file.type);
-      showToast({ type: 'info', message: 'Question image attached. Gemini 3.8 Flash will analyze the diagram/text.' });
+      const dataUrl = e.target?.result as string;
+      const img = new Image();
+      img.onload = () => {
+        const MAX_DIM = 1024;
+        let { width, height } = img;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.78);
+            setAttachedImage(compressed);
+            setImageMimeType('image/jpeg');
+            showToast({ type: 'info', message: 'Question image optimized & attached for fast AI analysis.' });
+            return;
+          }
+        }
+        setAttachedImage(dataUrl);
+        setImageMimeType(file.type);
+        showToast({ type: 'info', message: 'Question image attached for fast AI analysis.' });
+      };
+      img.onerror = () => {
+        setAttachedImage(dataUrl);
+        setImageMimeType(file.type);
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -435,41 +462,41 @@ export const AITutorPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 py-2 max-w-5xl mx-auto text-slate-900">
+    <div className="space-y-6 py-2 max-w-5xl mx-auto text-[#111111]">
       
       {/* 1. Header Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E3A8A] text-white border border-slate-800 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0 mt-0.5">
+      <div className="relative overflow-hidden p-6 sm:p-7 rounded-3xl bg-[#0D0D0D] text-white border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="pointer-events-none absolute -right-10 -top-10 w-56 h-56 rounded-full bg-[radial-gradient(circle,rgba(255,85,0,0.35)_0%,transparent_70%)]" />
+        <div className="relative flex items-start gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FF5500] flex items-center justify-center text-white shrink-0 mt-0.5">
             <Bot className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300">
-                Gemini 3.8 Flash AI Engine
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF5500]">
+                Fast Gemini AI Engine
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold border border-emerald-400/30 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                Live Multimodal OCR & Reasoning
+              <span className="text-[11px] text-neutral-400">
+                · Live Multimodal OCR &amp; Reasoning
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold mt-1 text-white">
+            <h1 className="font-display text-xl sm:text-2xl font-bold mt-1 text-white">
               AI Student Doubt Support Center
             </h1>
-            <p className="text-xs text-slate-300 mt-1 max-w-xl">
+            <p className="text-xs text-neutral-400 mt-1 max-w-xl">
               Instant step-by-step resolution, topper shortcuts, examiner traps, photo OCR question solver, and personalized revision notebook.
             </p>
           </div>
         </div>
 
         {/* Tab Selector in Header */}
-        <div className="flex items-center p-1 rounded-xl bg-slate-900/80 border border-slate-700/80 shrink-0 self-start md:self-center">
+        <div className="relative flex items-center p-1 rounded-full bg-white/8 border border-white/12 shrink-0 self-start md:self-center">
           <button
             onClick={() => setActiveTab('solver')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'solver'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-[#FF5500] text-white'
+                : 'text-neutral-300 hover:text-white'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -480,26 +507,26 @@ export const AITutorPage: React.FC = () => {
               setActiveTab('notebook');
               loadNotebook();
             }}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'notebook'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-[#FF5500] text-white'
+                : 'text-neutral-300 hover:text-white'
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" />
             <span>My Notebook</span>
             {savedDoubts.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-blue-500/30 text-blue-200 text-[10px] font-mono">
-                {savedDoubts.length}
+              <span className="text-[10px] font-mono opacity-80">
+                ({savedDoubts.length})
               </span>
             )}
           </button>
           <button
             onClick={() => setActiveTab('faqs')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'faqs'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-300 hover:text-white'
+                ? 'bg-[#FF5500] text-white'
+                : 'text-neutral-300 hover:text-white'
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -515,16 +542,15 @@ export const AITutorPage: React.FC = () => {
         <div className="space-y-6">
 
           {/* Doubt Submission Card */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#111111]/10 space-y-4">
             
-            {/* Top Controls: Subject & Doubt Category */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#111111]/8">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-semibold text-slate-500">Subject:</span>
+                <span className="text-xs font-semibold text-[#5C5B57]">Subject:</span>
                 <select
                   value={selectedSubject}
                   onChange={(e) => setSelectedSubject(e.target.value)}
-                  className="py-1.5 px-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+                  className="py-1.5 px-3 rounded-full bg-[#FAF8F4] border border-[#111111]/15 text-xs font-bold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
                 >
                   <option value="Quantitative Aptitude">Quantitative Aptitude</option>
                   <option value="Reasoning">Reasoning Ability</option>
@@ -533,9 +559,8 @@ export const AITutorPage: React.FC = () => {
                 </select>
               </div>
 
-              {/* Doubt Category Chips */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-semibold text-slate-500 mr-1">Type:</span>
+                <span className="text-xs font-semibold text-[#5C5B57] mr-1">Type:</span>
                 {[
                   { id: 'problem_solving', label: 'Step-by-Step Solve' },
                   { id: 'conceptual', label: 'Concept Clarity' },
@@ -546,10 +571,10 @@ export const AITutorPage: React.FC = () => {
                     key={dt.id}
                     type="button"
                     onClick={() => setSelectedDoubtType(dt.id as DoubtType)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer border ${
+                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
                       selectedDoubtType === dt.id
-                        ? 'bg-blue-50 border-blue-500 text-blue-700'
-                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                        ? 'bg-[#111111] border-[#111111] text-white'
+                        : 'bg-[#FAF8F4] border-[#111111]/12 text-[#5C5B57] hover:text-[#111111]'
                     }`}
                   >
                     {dt.label}
@@ -558,7 +583,6 @@ export const AITutorPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Question Textarea with Drag/Paste Image Support */}
             <div className="space-y-2">
               <div className="relative">
                 <textarea
@@ -568,7 +592,7 @@ export const AITutorPage: React.FC = () => {
                   onPaste={handlePaste}
                   disabled={loading}
                   placeholder="Paste or type your student doubt here... (e.g., In an equilateral triangle ABC, if side is 12 cm, find radius of inscribed circle. Or paste a screenshot directly with Ctrl+V)"
-                  className="w-full p-4 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed resize-y"
+                  className="w-full p-4 rounded-2xl bg-[#FAF8F4] border border-[#111111]/15 text-xs sm:text-sm text-[#111111] placeholder:text-[#8A8882] focus:outline-none focus:ring-2 focus:ring-[#FF5500]/20 focus:border-[#FF5500] focus:bg-white disabled:opacity-60 disabled:cursor-not-allowed resize-y"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                       e.preventDefault();
@@ -578,10 +602,9 @@ export const AITutorPage: React.FC = () => {
                 />
               </div>
 
-              {/* Image Preview if Attached */}
               {attachedImage && (
-                <div className="flex items-center gap-3 p-2.5 rounded-xl bg-blue-50/70 border border-blue-200">
-                  <div className="w-14 h-14 rounded-lg bg-white border border-blue-200 overflow-hidden shrink-0 flex items-center justify-center">
+                <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FFF1EB] border border-[#FF5500]/25">
+                  <div className="w-14 h-14 rounded-xl bg-white border border-[#111111]/10 overflow-hidden shrink-0 flex items-center justify-center">
                     <img 
                       src={attachedImage} 
                       alt="Question snippet" 
@@ -589,12 +612,12 @@ export const AITutorPage: React.FC = () => {
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                      <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                    <div className="text-xs font-bold text-[#111111] flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-[#FF5500]" />
                       <span>Question Image Attached</span>
                     </div>
-                    <div className="text-[11px] text-blue-700 truncate">
-                      Gemini OCR will transcribe mathematical equations, geometry figures, and options.
+                    <div className="text-[11px] text-[#5C5B57] truncate">
+                      OCR will transcribe mathematical equations, geometry figures, and options.
                     </div>
                   </div>
                   <button
@@ -602,7 +625,7 @@ export const AITutorPage: React.FC = () => {
                       setAttachedImage(null);
                       if (fileInputRef.current) fileInputRef.current.value = '';
                     }}
-                    className="p-1.5 rounded-lg hover:bg-blue-200 text-blue-700 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-full hover:bg-[#FF5500]/15 text-[#111111] transition-colors cursor-pointer"
                     title="Remove Image"
                   >
                     <X className="w-4 h-4" />
@@ -610,13 +633,12 @@ export const AITutorPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Optional: Student's Attempt / Misconception */}
               {showAttemptInput ? (
-                <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5 animate-fadeIn">
+                <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-bold text-amber-900">
                     <span className="flex items-center gap-1.5">
                       <HelpCircle className="w-3.5 h-3.5 text-amber-600" />
-                      <span>What was your thought process or chosen option? (Helps AI pinpoint your mistake)</span>
+                      <span>What was your thought process or chosen option?</span>
                     </span>
                     <button
                       onClick={() => {
@@ -633,14 +655,14 @@ export const AITutorPage: React.FC = () => {
                     value={studentAttempt}
                     onChange={(e) => setStudentAttempt(e.target.value)}
                     placeholder="e.g. I picked option B because I multiplied by 2 instead of dividing, but answer key says C."
-                    className="w-full py-1.5 px-3 rounded-lg bg-white border border-amber-300 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-amber-500"
+                    className="w-full py-1.5 px-3 rounded-xl bg-white border border-amber-300 text-xs text-[#111111] placeholder:text-[#8A8882] focus:outline-none focus:border-[#FF5500]"
                   />
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => setShowAttemptInput(true)}
-                  className="text-[11px] text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-[11px] text-[#FF5500] hover:underline font-semibold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   <span>Add what you tried / Which option you marked wrong (for targeted error analysis)</span>
@@ -648,7 +670,6 @@ export const AITutorPage: React.FC = () => {
               )}
             </div>
 
-            {/* Bottom Form Actions: Image Upload & Submit Button */}
             <div className="flex items-center justify-between gap-3 pt-2">
               <div className="flex items-center gap-2">
                 <input
@@ -664,13 +685,13 @@ export const AITutorPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-xl border border-slate-300 hover:border-blue-400 bg-white text-slate-700 hover:text-blue-700 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="px-3.5 py-2 rounded-full border border-[#111111]/15 hover:border-[#FF5500] bg-[#FAF8F4] text-[#111111] hover:text-[#FF5500] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Upload photo of question from textbook or test paper"
                 >
-                  <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                  <ImageIcon className="w-3.5 h-3.5 text-[#FF5500]" />
                   <span>Attach Image / Photo</span>
                 </button>
-                <span className="text-[11px] text-slate-400 hidden sm:inline">
+                <span className="text-[11px] text-[#5C5B57] hidden sm:inline">
                   (or paste screenshot directly)
                 </span>
               </div>
@@ -679,28 +700,27 @@ export const AITutorPage: React.FC = () => {
                 type="button"
                 onClick={() => handleResolveDoubt()}
                 disabled={(!inputQuestion.trim() && !attachedImage) || loading}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                className="px-5 py-2.5 rounded-full bg-[#FF5500] hover:bg-[#E64D00] disabled:opacity-40 text-white text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Gemini is Solving Doubt...</span>
+                    <span>Solving Doubt...</span>
                   </>
                 ) : (
                   <>
                     <Zap className="w-4 h-4" />
-                    <span>Clear Doubt with Gemini</span>
+                    <span>Clear Doubt with AI</span>
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          {/* Quick Authentic Aspirant Doubts to Try */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider px-1">
+            <div className="flex items-center justify-between text-xs font-bold text-[#5C5B57] uppercase tracking-wider px-1">
               <div className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FF5500]" />
                 <span>Frequently Confused Aspirant Doubts (Click to Solve):</span>
               </div>
             </div>
@@ -716,20 +736,20 @@ export const AITutorPage: React.FC = () => {
                     handleResolveDoubt(sample.question, sample.subject, sample.topic, sample.type);
                   }}
                   disabled={loading}
-                  className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 text-left transition-all shadow-2xs cursor-pointer group disabled:opacity-50"
+                  className="p-3.5 rounded-2xl bg-white border border-[#111111]/10 hover:border-[#FF5500] hover:bg-[#FFF1EB]/40 text-left transition-colors cursor-pointer group disabled:opacity-50"
                 >
                   <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-700">
+                    <span className="text-[10px] font-bold text-[#5C5B57] group-hover:text-[#FF5500]">
                       {sample.subject}
                     </span>
-                    <span className="text-[10px] text-blue-600 font-semibold group-hover:underline flex items-center gap-0.5">
+                    <span className="text-[10px] text-[#FF5500] font-semibold group-hover:underline flex items-center gap-0.5">
                       Solve <ArrowRight className="w-2.5 h-2.5" />
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-slate-800 line-clamp-1">
+                  <div className="text-xs font-bold text-[#111111] line-clamp-1">
                     {sample.title}
                   </div>
-                  <div className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">
+                  <div className="text-[11px] text-[#5C5B57] line-clamp-2 mt-0.5">
                     {sample.question}
                   </div>
                 </button>
@@ -737,56 +757,57 @@ export const AITutorPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Active Resolution Display Card */}
           {activeResolution && (
             <div 
               ref={resultContainerRef}
-              className="p-6 rounded-2xl bg-white border border-blue-200 shadow-md space-y-5 animate-fadeIn"
+              className="p-6 rounded-3xl bg-white border border-[#111111]/12 space-y-5"
             >
-              {/* Header Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#111111]/10">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">
+                  <div className="flex items-center gap-2 flex-wrap text-[11px] font-bold">
+                    <span className="text-[#FF5500]">
                       {activeResolution.subject} · {activeResolution.topic}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${
-                      activeResolution.difficulty === 'Easy' ? 'bg-emerald-100 text-emerald-800' :
-                      activeResolution.difficulty === 'Hard' ? 'bg-rose-100 text-rose-800' :
-                      'bg-amber-100 text-amber-800'
-                    }`}>
+                    <span aria-hidden="true" className="text-[#5C5B57]">·</span>
+                    <span className={
+                      activeResolution.difficulty === 'Easy' ? 'text-emerald-700' :
+                      activeResolution.difficulty === 'Hard' ? 'text-rose-700' :
+                      'text-amber-700'
+                    }>
                       {activeResolution.difficulty} Difficulty
                     </span>
                     {activeResolution.timeTargetSeconds && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-slate-500" />
-                        Target: {activeResolution.timeTargetSeconds}s
-                      </span>
+                      <>
+                        <span aria-hidden="true" className="text-[#5C5B57]">·</span>
+                        <span className="text-[#5C5B57] font-medium flex items-center gap-1 tabular-nums">
+                          <Clock className="w-3 h-3" />
+                          Target: {activeResolution.timeTargetSeconds}s
+                        </span>
+                      </>
                     )}
                   </div>
-                  <div className="text-xs font-semibold text-slate-500 italic mt-1">
-                    Question: "{activeResolution.question.slice(0, 140)}{activeResolution.question.length > 140 ? '...' : ''}"
+                  <div className="text-xs font-semibold text-[#5C5B57] italic mt-1">
+                    Question: &quot;{activeResolution.question.slice(0, 140)}{activeResolution.question.length > 140 ? '...' : ''}&quot;
                   </div>
                 </div>
 
-                {/* Top Action Tools: Listen Aloud & Copy */}
                 <div className="flex items-center gap-2 self-start sm:self-auto">
                   <button
                     onClick={handleToggleSpeech}
-                    className={`p-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                       speaking 
                         ? 'bg-rose-50 border-rose-300 text-rose-700' 
-                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                        : 'bg-[#FAF8F4] border-[#111111]/15 text-[#111111] hover:border-[#FF5500]'
                     }`}
                     title={speaking ? 'Stop audio' : 'Listen to solution'}
                   >
-                    {speaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-blue-600" />}
+                    {speaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#FF5500]" />}
                     <span className="hidden sm:inline">{speaking ? 'Stop' : 'Listen'}</span>
                   </button>
 
                   <button
                     onClick={() => handleCopy(activeResolution.id, `${activeResolution.answer}\n\nStep by Step:\n${activeResolution.stepByStep.join('\n')}\n\nFormula: ${activeResolution.formula || 'N/A'}\nShortcut: ${activeResolution.shortcut || 'N/A'}`)}
-                    className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:border-slate-300 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-full bg-[#FAF8F4] border border-[#111111]/15 text-[#111111] hover:border-[#FF5500] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                     title="Copy Full Solution"
                   >
                     {copiedId === activeResolution.id ? (
@@ -796,7 +817,7 @@ export const AITutorPage: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4 text-slate-600" />
+                        <Copy className="w-4 h-4 text-[#5C5B57]" />
                         <span className="hidden sm:inline">Copy</span>
                       </>
                     )}
@@ -804,32 +825,30 @@ export const AITutorPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 1. Core Final Answer Verdict */}
-              <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div className="p-4 rounded-2xl bg-[#FFF1EB] border border-[#FF5500]/25 flex items-start gap-3">
+                <CheckCircle2 className="w-5 h-5 text-[#FF5500] shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF5500]">
                     Solution Verdict / Final Answer
                   </div>
-                  <div className="text-sm font-bold text-slate-900 mt-0.5">
+                  <div className="text-sm font-bold text-[#111111] mt-0.5">
                     {activeResolution.answer}
                   </div>
                 </div>
               </div>
 
-              {/* 2. Step-by-Step Pedagogical Breakdown */}
               <div className="space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                  <Brain className="w-4 h-4 text-blue-600" />
-                  <span>Step-by-Step Mathematical & Conceptual Breakdown:</span>
+                <div className="text-xs font-bold uppercase tracking-wider text-[#5C5B57] flex items-center gap-1.5">
+                  <Brain className="w-4 h-4 text-[#FF5500]" />
+                  <span>Step-by-Step Mathematical &amp; Conceptual Breakdown:</span>
                 </div>
                 <div className="space-y-2">
                   {activeResolution.stepByStep.map((step, idx) => (
                     <div 
                       key={idx}
-                      className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-800 flex items-start gap-3"
+                      className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#111111]/10 text-xs text-[#111111] flex items-start gap-3"
                     >
-                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                      <span className="w-5 h-5 rounded-full bg-[#111111] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                         {idx + 1}
                       </span>
                       <div className="leading-relaxed font-sans flex-1">
@@ -842,19 +861,19 @@ export const AITutorPage: React.FC = () => {
 
               {/* 3. Core Formula Box */}
               {activeResolution.formula && (
-                <div className="p-4 rounded-xl bg-indigo-50/80 border border-indigo-200 text-xs text-indigo-950 flex items-start gap-3">
-                  <BookOpen className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+                <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E6E2D8] text-xs text-[#111111] flex items-start gap-3">
+                  <BookOpen className="w-5 h-5 text-[#FF5500] shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <div className="font-bold text-indigo-900 text-xs uppercase tracking-wider mb-1 flex items-center justify-between">
+                    <div className="font-bold text-[#111111] text-xs uppercase tracking-wider mb-1 flex items-center justify-between">
                       <span>Core Formula / Theoretical Law Utilized:</span>
                       <button
                         onClick={() => handleCopy('formula', activeResolution.formula!)}
-                        className="text-[11px] text-indigo-600 hover:underline cursor-pointer font-medium"
+                        className="text-[11px] text-[#FF5500] hover:underline cursor-pointer font-semibold"
                       >
                         Copy Formula
                       </button>
                     </div>
-                    <div className="font-mono text-xs text-indigo-900 bg-white/70 p-2.5 rounded-lg border border-indigo-200/60 font-semibold">
+                    <div className="font-mono text-xs text-[#111111] bg-white p-2.5 rounded-lg border border-[#E6E2D8] font-semibold">
                       {activeResolution.formula}
                     </div>
                   </div>
@@ -908,12 +927,12 @@ export const AITutorPage: React.FC = () => {
 
               {/* 7. Simplified Intuition (If Generated) */}
               {activeResolution.simpleExplanation && (
-                <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-1.5 animate-fadeIn">
-                  <div className="font-bold text-sky-900 text-xs flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-sky-600" />
+                <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E6E2D8] space-y-1.5 animate-fadeIn">
+                  <div className="font-bold text-[#111111] text-xs flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-[#FF5500]" />
                     <span>Beginner-Friendly Intuition (Simplified View):</span>
                   </div>
-                  <div className="text-xs text-sky-950 leading-relaxed whitespace-pre-wrap font-sans">
+                  <div className="text-xs text-[#374151] leading-relaxed whitespace-pre-wrap font-sans">
                     {activeResolution.simpleExplanation}
                   </div>
                 </div>
@@ -921,12 +940,12 @@ export const AITutorPage: React.FC = () => {
 
               {/* 8. Alternative Method (If Generated) */}
               {activeResolution.alternativeMethod && (
-                <div className="p-4 rounded-xl bg-purple-50 border border-purple-200 space-y-1.5 animate-fadeIn">
-                  <div className="font-bold text-purple-900 text-xs flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-purple-600" />
+                <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E6E2D8] space-y-1.5 animate-fadeIn">
+                  <div className="font-bold text-[#111111] text-xs flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-[#FF5500]" />
                     <span>Alternative Solving Method (Ratio / Substitution):</span>
                   </div>
-                  <div className="text-xs text-purple-950 leading-relaxed whitespace-pre-wrap font-sans">
+                  <div className="text-xs text-[#374151] leading-relaxed whitespace-pre-wrap font-sans">
                     {activeResolution.alternativeMethod}
                   </div>
                 </div>
@@ -934,13 +953,13 @@ export const AITutorPage: React.FC = () => {
 
               {/* 9. Interactive Similar Practice Question */}
               {activeResolution.similarQuestion && (
-                <div className="p-4 rounded-xl bg-slate-900 text-white space-y-3.5 animate-fadeIn shadow-sm">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <div className="text-xs font-bold text-blue-300 flex items-center gap-1.5">
-                      <FileQuestion className="w-4 h-4 text-blue-400" />
+                <div className="p-4 rounded-xl bg-[#0D0D0D] text-white space-y-3.5 animate-fadeIn shadow-sm">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                    <div className="text-xs font-bold text-[#FF7733] flex items-center gap-1.5">
+                      <FileQuestion className="w-4 h-4 text-[#FF5500]" />
                       <span>Test Yourself: Practice Problem on the Same Concept</span>
                     </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-[#FF5500]/20 text-[#FF7733] font-semibold">
                       Interactive Drill
                     </span>
                   </div>
@@ -956,7 +975,7 @@ export const AITutorPage: React.FC = () => {
                       const isChosen = userPracticeAnswer === opt;
                       const isCorrect = opt.trim().toLowerCase() === activeResolution.similarQuestion?.correctAnswer.trim().toLowerCase();
 
-                      let btnStyle = 'bg-slate-800 border-slate-700 text-slate-200 hover:border-blue-400 hover:bg-slate-800/80';
+                      let btnStyle = 'bg-white/5 border-white/15 text-neutral-200 hover:border-[#FF5500] hover:bg-white/10';
                       if (practiceAnswerRevealed) {
                         if (isCorrect) {
                           btnStyle = 'bg-emerald-900/60 border-emerald-500 text-emerald-200 font-bold';
@@ -964,7 +983,7 @@ export const AITutorPage: React.FC = () => {
                           btnStyle = 'bg-rose-900/60 border-rose-500 text-rose-200';
                         }
                       } else if (isChosen) {
-                        btnStyle = 'bg-blue-600 border-blue-400 text-white font-bold';
+                        btnStyle = 'bg-[#FF5500] border-[#FF5500] text-white font-bold';
                       }
 
                       return (
@@ -975,7 +994,7 @@ export const AITutorPage: React.FC = () => {
                             setUserPracticeAnswer(opt);
                             setPracticeAnswerRevealed(true);
                           }}
-                          className={`p-3 rounded-xl border text-xs text-left transition-all cursor-pointer flex items-center gap-2.5 ${btnStyle}`}
+                          className={`p-3 rounded-xl border text-xs text-left transition-colors cursor-pointer flex items-center gap-2.5 ${btnStyle}`}
                         >
                           <span className="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-[10px] font-bold shrink-0">
                             {optLabel}
@@ -989,15 +1008,14 @@ export const AITutorPage: React.FC = () => {
                     })}
                   </div>
 
-                  {/* Explanation after click */}
                   {practiceAnswerRevealed && (
-                    <div className="p-3 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-300 space-y-1 animate-fadeIn">
+                    <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-neutral-300 space-y-1">
                       <div className="font-bold text-emerald-400">
                         {userPracticeAnswer?.trim().toLowerCase() === activeResolution.similarQuestion.correctAnswer.trim().toLowerCase()
-                          ? '🎉 Correct! Your concept is solid.'
+                          ? 'Correct! Your concept is solid.'
                           : `Correct Answer: ${activeResolution.similarQuestion.correctAnswer}`}
                       </div>
-                      <div className="text-[11px] text-slate-300">
+                      <div className="text-[11px] text-neutral-300">
                         {activeResolution.similarQuestion.explanation}
                       </div>
                     </div>
@@ -1006,15 +1024,15 @@ export const AITutorPage: React.FC = () => {
               )}
 
               {/* 10. Interactive Follow-up Bar */}
-              <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3 flex-wrap">
+              <div className="pt-3 border-t border-[#111111]/10 flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => handleFollowupAction('explain_simpler')}
                     disabled={!!followupLoading}
-                    className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-full bg-[#FAF8F4] hover:bg-[#111111] hover:text-white border border-[#111111]/15 text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    {followupLoading === 'explain_simpler' ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Lightbulb className="w-3.5 h-3.5" />}
+                    {followupLoading === 'explain_simpler' ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Lightbulb className="w-3.5 h-3.5 text-[#FF5500]" />}
                     <span>Explain Simpler</span>
                   </button>
 
@@ -1022,9 +1040,9 @@ export const AITutorPage: React.FC = () => {
                     type="button"
                     onClick={() => handleFollowupAction('alternative_method')}
                     disabled={!!followupLoading}
-                    className="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-full bg-[#FAF8F4] hover:bg-[#111111] hover:text-white border border-[#111111]/15 text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    {followupLoading === 'alternative_method' ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+                    {followupLoading === 'alternative_method' ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5 text-[#FF5500]" />}
                     <span>Show Alternative Method</span>
                   </button>
 
@@ -1032,16 +1050,15 @@ export const AITutorPage: React.FC = () => {
                     type="button"
                     onClick={() => handleFollowupAction('similar_question')}
                     disabled={!!followupLoading}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-full bg-[#FAF8F4] hover:bg-[#111111] hover:text-white border border-[#111111]/15 text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
-                    {followupLoading === 'similar_question' ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <FileQuestion className="w-3.5 h-3.5" />}
+                    {followupLoading === 'similar_question' ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <FileQuestion className="w-3.5 h-3.5 text-[#FF5500]" />}
                     <span>Practice Similar Question</span>
                   </button>
                 </div>
 
-                {/* Notebook Bookmark Confirmation */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                  <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                     <BookmarkCheck className="w-3.5 h-3.5" />
                     <span>Saved in Doubt Notebook</span>
                   </span>
@@ -1054,31 +1071,27 @@ export const AITutorPage: React.FC = () => {
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* TAB 2: MY DOUBT NOTEBOOK (STUDENT REVISION ARCHIVE)        */}
-      {/* ========================================================= */}
+      {/* TAB 2: MY DOUBT NOTEBOOK */}
       {activeTab === 'notebook' && (
         <div className="space-y-4">
           
-          {/* Notebook Filter Bar */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 flex-1">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <div className="p-4 rounded-2xl bg-white border border-[#111111]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 flex-1 flex-wrap">
+              <div className="relative flex-1 min-w-[200px] max-w-sm">
+                <Search className="w-4 h-4 text-[#5C5B57] absolute left-3 top-2" />
                 <input
                   type="text"
                   value={notebookSearch}
                   onChange={(e) => setNotebookSearch(e.target.value)}
                   placeholder="Search past doubts, formulas, topics..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-full bg-[#FAF8F4] border border-[#111111]/15 text-xs text-[#111111] placeholder:text-[#8A8882] focus:outline-none focus:border-[#FF5500]"
                 />
               </div>
 
-              {/* Subject filter */}
               <select
                 value={notebookFilterSubject}
                 onChange={(e) => setNotebookFilterSubject(e.target.value)}
-                className="py-1.5 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                className="py-1.5 px-3 rounded-full bg-[#FAF8F4] border border-[#111111]/15 text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
               >
                 <option value="All">All Subjects</option>
                 <option value="Quantitative">Quantitative Aptitude</option>
@@ -1087,11 +1100,10 @@ export const AITutorPage: React.FC = () => {
                 <option value="General Awareness">General Awareness</option>
               </select>
 
-              {/* Status filter */}
               <select
                 value={notebookFilterStatus}
                 onChange={(e) => setNotebookFilterStatus(e.target.value)}
-                className="py-1.5 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                className="py-1.5 px-3 rounded-full bg-[#FAF8F4] border border-[#111111]/15 text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
               >
                 <option value="all">All Status</option>
                 <option value="resolved">Mastered</option>
@@ -1100,29 +1112,28 @@ export const AITutorPage: React.FC = () => {
               </select>
             </div>
 
-            <div className="text-xs text-slate-500 font-medium">
-              Total Saved: <strong className="text-blue-600">{filteredNotebook.length}</strong> doubts
+            <div className="text-xs text-[#5C5B57] font-medium">
+              Total Saved: <strong className="text-[#FF5500] tabular-nums">{filteredNotebook.length}</strong> doubts
             </div>
           </div>
 
-          {/* Notebook List */}
           {loadingNotebook ? (
-            <div className="py-16 text-center text-slate-500 text-xs flex flex-col items-center gap-2">
-              <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
+            <div className="py-16 text-center text-[#5C5B57] text-xs flex flex-col items-center gap-2">
+              <RefreshCw className="w-5 h-5 animate-spin text-[#FF5500]" />
               <span>Loading your Doubt Notebook...</span>
             </div>
           ) : filteredNotebook.length === 0 ? (
-            <div className="py-16 text-center rounded-2xl bg-white border border-slate-200 p-8 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+            <div className="py-16 text-center rounded-3xl bg-white border border-[#111111]/10 p-8 space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#FFF1EB] text-[#FF5500] flex items-center justify-center mx-auto">
                 <Bookmark className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-slate-800">No doubts match your filter</h3>
-              <p className="text-xs text-slate-500 max-w-md mx-auto">
+              <h3 className="font-display text-base font-bold text-[#111111]">No doubts match your filter</h3>
+              <p className="text-xs text-[#5C5B57] max-w-md mx-auto">
                 Ask any doubt in the Live Doubt Solver tab, and it will automatically be saved to your personal revision notebook.
               </p>
               <button
                 onClick={() => setActiveTab('solver')}
-                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold transition-all shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                className="px-5 py-2 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Zap className="w-3.5 h-3.5" />
                 <span>Ask a Doubt Now</span>
@@ -1135,31 +1146,31 @@ export const AITutorPage: React.FC = () => {
                 return (
                   <div
                     key={doubt.id}
-                    className="rounded-2xl bg-white border border-slate-200/90 shadow-2xs overflow-hidden transition-all"
+                    className="rounded-2xl bg-white border border-[#111111]/10 overflow-hidden transition-colors"
                   >
-                    {/* Doubt Header Bar */}
                     <div className="p-4 sm:p-5 flex items-start justify-between gap-3">
                       <div className="space-y-1.5 flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200">
+                        <div className="flex items-center gap-2 flex-wrap text-[11px]">
+                          <span className="font-bold text-[#FF5500]">
                             {doubt.subject}
                           </span>
-                          <span className="text-[11px] font-semibold text-slate-600">
+                          <span aria-hidden="true">·</span>
+                          <span className="font-semibold text-[#5C5B57]">
                             {doubt.topic}
                           </span>
-                          <span className={`px-2 py-0.2 rounded-full text-[10px] font-bold flex items-center gap-1 ${
-                            doubt.status === 'resolved'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          <span aria-hidden="true">·</span>
+                          <span className={`font-bold ${
+                            doubt.status === 'resolved' ? 'text-emerald-700' : 'text-amber-700'
                           }`}>
-                            {doubt.status === 'resolved' ? '✓ Mastered' : '⚠ Needs Revision'}
+                            {doubt.status === 'resolved' ? 'Mastered' : 'Needs Revision'}
                           </span>
-                          <span className="text-[10px] text-slate-400">
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[#5C5B57]">
                             {new Date(doubt.createdAt).toLocaleDateString()}
                           </span>
                         </div>
 
-                        <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                        <div className="text-xs sm:text-sm font-bold text-[#111111] leading-snug">
                           {doubt.question}
                         </div>
 
@@ -1170,11 +1181,10 @@ export const AITutorPage: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Header Actions */}
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleToggleStatus(doubt.id, doubt.status)}
-                          className={`p-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border ${
+                          className={`p-2 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
                             doubt.status === 'resolved'
                               ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                               : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
@@ -1186,7 +1196,7 @@ export const AITutorPage: React.FC = () => {
 
                         <button
                           onClick={() => setExpandedNotebookId(isExpanded ? null : doubt.id)}
-                          className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#FAF8F4] hover:bg-[#111111] hover:text-white border border-[#111111]/15 text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <span>{isExpanded ? 'Hide' : 'Review'}</span>
                           {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -1194,7 +1204,7 @@ export const AITutorPage: React.FC = () => {
 
                         <button
                           onClick={() => handleDeleteDoubt(doubt.id)}
-                          className="p-2 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                          className="p-2 rounded-full hover:bg-rose-50 text-[#5C5B57] hover:text-rose-600 transition-colors cursor-pointer"
                           title="Delete from Notebook"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1202,25 +1212,22 @@ export const AITutorPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Expanded Solution View */}
                     {isExpanded && (
-                      <div className="p-4 sm:p-6 bg-slate-50/70 border-t border-slate-100 space-y-4 text-xs animate-fadeIn">
+                      <div className="p-4 sm:p-6 bg-[#FAF8F4] border-t border-[#111111]/8 space-y-4 text-xs">
                         
-                        {/* Direct Verdict */}
-                        <div className="p-3.5 rounded-xl bg-white border border-blue-200">
-                          <div className="font-bold text-blue-900 mb-0.5">Final Solution:</div>
-                          <div className="text-slate-900 font-semibold">{doubt.solution.answer}</div>
+                        <div className="p-3.5 rounded-2xl bg-white border border-[#FF5500]/25">
+                          <div className="font-bold text-[#FF5500] mb-0.5">Final Solution:</div>
+                          <div className="text-[#111111] font-semibold">{doubt.solution.answer}</div>
                         </div>
 
-                        {/* Step by step */}
                         {doubt.solution.stepByStep && doubt.solution.stepByStep.length > 0 && (
                           <div className="space-y-1.5">
-                            <div className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
+                            <div className="font-bold text-[#5C5B57] uppercase tracking-wider text-[11px]">
                               Step-by-Step Breakdown:
                             </div>
                             <div className="space-y-1.5">
                               {doubt.solution.stepByStep.map((s, idx) => (
-                                <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-800">
+                                <div key={idx} className="p-2.5 rounded-xl bg-white border border-[#111111]/10 text-[#111111]">
                                   {s}
                                 </div>
                               ))}
@@ -1228,12 +1235,11 @@ export const AITutorPage: React.FC = () => {
                           </div>
                         )}
 
-                        {/* Formula & Shortcut Grid */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {doubt.solution.formula && (
-                            <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
-                              <div className="font-bold text-indigo-900 mb-0.5">Formula:</div>
-                              <div className="font-mono text-indigo-800 text-[11px]">{doubt.solution.formula}</div>
+                            <div className="p-3 rounded-xl bg-white border border-[#111111]/10">
+                              <div className="font-bold text-[#111111] mb-0.5">Formula:</div>
+                              <div className="font-mono text-[#FF5500] text-[11px]">{doubt.solution.formula}</div>
                             </div>
                           )}
 
@@ -1245,14 +1251,13 @@ export const AITutorPage: React.FC = () => {
                           )}
                         </div>
 
-                        {/* Examiner traps */}
                         {doubt.solution.commonMistake && (
                           <div className="p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-900">
                             <strong>Common Trap:</strong> {doubt.solution.commonMistake}
                           </div>
                         )}
 
-                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                        <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#111111]/8">
                           <button
                             onClick={() => {
                               setSelectedSubject(doubt.subject);
@@ -1261,7 +1266,7 @@ export const AITutorPage: React.FC = () => {
                               setActiveTab('solver');
                               handleResolveDoubt(doubt.question, doubt.subject, doubt.topic, doubt.doubtType);
                             }}
-                            className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                            className="px-4 py-2 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                           >
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>Re-Solve in Live Workspace</span>
@@ -1280,17 +1285,15 @@ export const AITutorPage: React.FC = () => {
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* TAB 3: HIGH-YIELD FAQS & TRICKY CONCEPTS                   */}
-      {/* ========================================================= */}
+      {/* TAB 3: HIGH-YIELD FAQS */}
       {activeTab === 'faqs' && (
         <div className="space-y-4">
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1">
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="p-5 rounded-2xl bg-white border border-[#111111]/10 space-y-1">
+            <h2 className="font-display text-base font-bold text-[#111111]">
               High-Yield SSC CGL Conceptual Doubts
             </h2>
-            <p className="text-xs text-slate-500">
-              These 12 recurring topics account for over 35% of negative marking traps in Tier-1 & Tier-2. Click any concept to load full Gemini explanation and shortcut tricks.
+            <p className="text-xs text-[#5C5B57]">
+              These recurring topics account for over 35% of negative marking traps in Tier-1 &amp; Tier-2. Click any concept to load full explanation and shortcut tricks.
             </p>
           </div>
 
@@ -1355,18 +1358,16 @@ export const AITutorPage: React.FC = () => {
             ].map((faq, i) => (
               <div
                 key={i}
-                className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:border-blue-400 transition-all space-y-2.5 flex flex-col justify-between"
+                className="p-5 rounded-2xl bg-white border border-[#111111]/10 hover:border-[#FF5500]/50 transition-colors space-y-2.5 flex flex-col justify-between"
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">
-                      {faq.subject} · {faq.topic}
-                    </span>
+                  <div className="text-[11px] font-bold text-[#FF5500]">
+                    {faq.subject} · {faq.topic}
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                  <h3 className="font-display text-xs sm:text-sm font-bold text-[#111111]">
                     {faq.title}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-[#5C5B57] leading-relaxed">
                     {faq.concept}
                   </p>
                 </div>
@@ -1381,10 +1382,10 @@ export const AITutorPage: React.FC = () => {
                     setActiveTab('solver');
                     handleResolveDoubt(faq.query, faq.subject, faq.topic, 'conceptual');
                   }}
-                  className="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 mt-2"
+                  className="w-full py-2.5 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 mt-2"
                 >
                   <Zap className="w-3.5 h-3.5" />
-                  <span>Clear This Doubt with Gemini</span>
+                  <span>Clear This Doubt with AI</span>
                 </button>
               </div>
             ))}

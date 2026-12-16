@@ -1,26 +1,63 @@
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
 
-// Prioritized list of compatible, active models from @google/genai guidelines
+// Prioritized low-latency model chain from @google/genai guidelines
 const CANDIDATE_MODELS = [
-  'gemini-3.8-flash',
   'gemini-3.1-flash-lite',
+  'gemini-3.8-flash',
   'gemini-flash-latest'
 ];
 
+// Fast thinking config per model to minimize response latency
+function getFastThinkingConfig(model: string): Record<string, any> {
+  if (model === 'gemini-3.1-flash-lite') {
+    return { thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } };
+  }
+  if (model.startsWith('gemini-3') || model.startsWith('gemini-4')) {
+    return { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } };
+  }
+  return {};
+}
+
+// Singleton client cache to avoid per-request instantiation overhead
+let cachedAiClient: GoogleGenAI | null = null;
+let cachedAiKey = '';
+
 export const getAiClient = () => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || !apiKey.trim()) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
     return null;
   }
-  return new GoogleGenAI({
-    apiKey: apiKey.trim(),
+  if (cachedAiClient && cachedAiKey === apiKey) {
+    return cachedAiClient;
+  }
+  cachedAiKey = apiKey;
+  cachedAiClient = new GoogleGenAI({
+    apiKey,
     httpOptions: {
       headers: {
         'User-Agent': 'aistudio-build'
       }
     }
   });
+  return cachedAiClient;
 };
+
+// Bounded in-memory caches for instant repeat doubt & follow-up responses
+const MAX_CACHE_ENTRIES = 200;
+const doubtResponseCache = new Map<string, StudentDoubtResponse>();
+const followupResponseCache = new Map<string, DoubtFollowupResponse>();
+
+function setBoundedCache<T>(cache: Map<string, T>, key: string, value: T) {
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, value);
+}
+
+// Temporary cooldown map for models experiencing 503/429 high demand
+const modelCooldownUntil = new Map<string, number>();
+const MODEL_COOLDOWN_MS = 60_000;
 
 // Safe JSON extraction from potential code fences or raw text
 function extractAndParseJson<T>(rawText: string): T | null {
@@ -65,7 +102,7 @@ function extractAndParseJson<T>(rawText: string): T | null {
   return null;
 }
 
-// Resilient model caller that tries candidates with retries if capacity or model spikes occur
+// Fast resilient model caller with instant failover and cooldown skipping
 async function callGeminiWithFallback(
   callFn: (modelName: string, ai: GoogleGenAI) => Promise<any>
 ): Promise<any> {
@@ -76,31 +113,27 @@ async function callGeminiWithFallback(
     throw error;
   }
 
+  const now = Date.now();
+  const activeModels = CANDIDATE_MODELS.filter(m => (modelCooldownUntil.get(m) || 0) <= now);
+  const modelsToTry = activeModels.length > 0 ? activeModels : CANDIDATE_MODELS;
+
   let lastError: any = null;
-  for (const model of CANDIDATE_MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        return await callFn(model, ai);
-      } catch (err: any) {
-        lastError = err;
-        const status = err.status || (err.error && err.error.code);
-        const errMsg = String(err.message || '');
+  for (const model of modelsToTry) {
+    try {
+      return await callFn(model, ai);
+    } catch (err: any) {
+      lastError = err;
+      const status = err.status || (err.error && err.error.code);
+      const errMsg = String(err.message || '');
 
-        // If auth error (invalid key or forbidden), throw immediately
-        if (status === 401 || status === 403 || errMsg.includes('API_KEY_INVALID') || errMsg.includes('401')) {
-          throw err;
-        }
+      // If auth error (invalid key or forbidden), throw immediately
+      if (status === 401 || status === 403 || errMsg.includes('API_KEY_INVALID') || errMsg.includes('401')) {
+        throw err;
+      }
 
-        // On 503 (high demand) or 429 (rate limit), pause briefly on first attempt before retrying
-        if (status === 503 || status === 429 || errMsg.includes('high demand') || errMsg.includes('UNAVAILABLE') || errMsg.includes('RESOURCE_EXHAUSTED')) {
-          if (attempt === 0) {
-            await new Promise(r => setTimeout(r, 400));
-            continue;
-          }
-        }
-
-        // Move to next candidate model
-        break;
+      // Put congested models on temporary cooldown and fail over immediately
+      if (status === 503 || status === 429 || errMsg.includes('high demand') || errMsg.includes('UNAVAILABLE') || errMsg.includes('RESOURCE_EXHAUSTED')) {
+        modelCooldownUntil.set(model, Date.now() + MODEL_COOLDOWN_MS);
       }
     }
   }
@@ -365,70 +398,46 @@ Provide the step-by-step solution and analysis strictly as a valid JSON object m
 
   try {
     const response = await callGeminiWithFallback(async (model, ai) => {
-      try {
-        return await ai.models.generateContent({
-          model,
-          contents: `Subject: ${subject}
-Topic: ${topic}
-Student Doubt Question:
-${query}
-
-Provide the step-by-step solution and analysis following the required JSON schema.`,
-          config: {
-            systemInstruction,
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                answer: {
-                  type: Type.STRING,
-                  description: 'Detailed step-by-step solution and final answer in clear English'
-                },
-                formula: {
-                  type: Type.STRING,
-                  description: 'The primary mathematical formula or grammatical rule utilized'
-                },
-                shortcut: {
-                  type: Type.STRING,
-                  description: 'Topper shortcut, alligation method, option elimination, or speed trick'
-                },
-                examTip: {
-                  type: Type.STRING,
-                  description: 'Crucial exam tip or common pitfall to avoid in SSC CGL CBT'
-                },
-                difficulty: {
-                  type: Type.STRING,
-                  description: 'Easy, Medium, or Hard'
-                },
-                relatedTopics: {
-                  type: Type.ARRAY,
-                  items: { type: Type.STRING },
-                  description: 'Related syllabus topics'
-                }
+      return await ai.models.generateContent({
+        model,
+        contents: `Subject: ${subject}\nTopic: ${topic}\nQuestion: ${query}\nKeep each field concise and exam-focused.`,
+        config: {
+          ...getFastThinkingConfig(model),
+          systemInstruction,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              answer: {
+                type: Type.STRING,
+                description: 'Concise step-by-step solution and final answer'
               },
-              required: ['answer', 'formula', 'shortcut', 'examTip', 'relatedTopics']
-            }
+              formula: {
+                type: Type.STRING,
+                description: 'Primary mathematical formula or grammatical rule'
+              },
+              shortcut: {
+                type: Type.STRING,
+                description: 'Fast SSC CGL topper shortcut or elimination trick'
+              },
+              examTip: {
+                type: Type.STRING,
+                description: 'One crisp exam tip or common pitfall'
+              },
+              difficulty: {
+                type: Type.STRING,
+                description: 'Easy, Medium, or Hard'
+              },
+              relatedTopics: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '2-3 related syllabus topics'
+              }
+            },
+            required: ['answer', 'formula', 'shortcut', 'examTip', 'relatedTopics']
           }
-        });
-      } catch {
-        return await ai.models.generateContent({
-          model,
-          contents: `Subject: ${subject}
-Topic: ${topic}
-Student Doubt Question:
-${query}
-
-Return your answer strictly as a valid JSON object with the following keys:
-{
-  "answer": "step by step explanation and final answer",
-  "formula": "formula or rule used",
-  "shortcut": "speed trick or shortcut method",
-  "examTip": "exam tip or common mistake",
-  "difficulty": "Easy" or "Medium" or "Hard",
-  "relatedTopics": ["topic 1", "topic 2"]
-}`
-        });
-      }
+        }
+      });
     });
 
     let rawText = '';
@@ -535,60 +544,43 @@ export async function solveStudentDoubt(params: StudentDoubtRequest): Promise<St
   const doubtType = params.doubtType || 'problem_solving';
   const studentAttempt = (params.studentAttempt || '').trim();
 
-  const promptText = `You are a master SSC CGL educator and student doubt solver.
-A student has asked for help with their doubt:
-Subject: ${subject}
-Topic: ${topic}
-Doubt Category: ${doubtType}
-${studentAttempt ? `Student's Attempt / Confusion: "${studentAttempt}"` : ''}
-Student Question:
-${query || (hasImage ? 'Please analyze the uploaded image of the problem and provide a complete step-by-step resolution.' : '')}
+  // Instant cache hit for repeated text doubts (e.g., High-Yield Concepts or re-asked doubts)
+  const cacheKey = !hasImage
+    ? `${subject}|${topic}|${doubtType}|${query.toLowerCase()}|${studentAttempt.toLowerCase()}`
+    : '';
+  if (cacheKey && doubtResponseCache.has(cacheKey)) {
+    return doubtResponseCache.get(cacheKey)!;
+  }
 
-Deliver an expert pedagogical explanation tailored for competitive exam aspirants.
-Requirements:
-1. "answer": Concise direct answer or solution verdict.
-2. "stepByStep": Array of 3-5 sequential, numbered steps breaking down the resolution.
-3. "formula": The key mathematical identity, theorem, or grammatical rule.
-4. "shortcut": The topper speed trick / 30-second shortcut (ratio method, option substitution, digital root, etc.).
-5. "examTip": High-yield tip for CBT exams.
-6. "commonMistake": Explain why students get confused or why the student's attempt was wrong.
-7. "difficulty": "Easy", "Medium", or "Hard".
-8. "timeTargetSeconds": Recommended ideal solving time in seconds (e.g. 35, 45, 60).
-9. "relatedTopics": Array of 2-4 related syllabus topics.
-10. "alternativeMethod": An alternative solving approach (e.g., Ratio method vs Algebraic formula).
-11. "simpleExplanation": Intuitive, beginner-friendly ELI5 explanation with real-world analogies.
-12. "similarQuestion": One similar practice question with 4 options, exact correctAnswer, and short explanation.`;
+  const promptText = `Solve this SSC CGL doubt clearly and concisely in English.
+Subject: ${subject} | Topic: ${topic} | Type: ${doubtType}
+${studentAttempt ? `Student Attempt: "${studentAttempt}"` : ''}
+Question: ${query || 'Analyze the uploaded problem image and solve step by step.'}
+
+Keep every field crisp and high-yield (no fluff):
+- answer: Direct final answer (1-2 sentences).
+- stepByStep: 3-4 short, clear sequential steps.
+- formula: Key formula or grammar rule.
+- shortcut: 30-second exam shortcut trick (1-2 sentences).
+- examTip: One crisp CBT exam tip.
+- commonMistake: One crisp line on the main trap/mistake.
+- difficulty: "Easy", "Medium", or "Hard".
+- timeTargetSeconds: Ideal solving seconds (integer).
+- relatedTopics: 2-3 related SSC CGL topics.`;
 
   // 1. Try OpenAI if key is configured
   if (getOpenAIKey()) {
     try {
       const openAiText = await callOpenAI({
-        systemPrompt: 'You are a master SSC CGL teacher. Always output structured, mathematically accurate solutions for student doubts strictly in valid JSON format.',
-        userPrompt: `${promptText}
-
-Return your answer strictly as a valid JSON object matching the requested schema.`,
+        systemPrompt: 'You are an expert SSC CGL doubt solver. Return concise, accurate structured JSON.',
+        userPrompt: `${promptText}\n\nReturn strictly valid JSON matching those keys.`,
         jsonMode: true,
         imageData: params.imageData,
         imageMimeType: params.imageMimeType
       });
       const parsed = extractAndParseJson<any>(openAiText);
       if (parsed && parsed.answer) {
-        let similarQ: any = undefined;
-        if (parsed.similarQuestion && parsed.similarQuestion.question) {
-          const opts = Array.isArray(parsed.similarQuestion.options) ? parsed.similarQuestion.options.map(String) : [];
-          similarQ = {
-            question: parsed.similarQuestion.question,
-            options: [
-              opts[0] || 'Option A',
-              opts[1] || 'Option B',
-              opts[2] || 'Option C',
-              opts[3] || 'Option D'
-            ],
-            correctAnswer: String(parsed.similarQuestion.correctAnswer || opts[0] || 'Option A'),
-            explanation: parsed.similarQuestion.explanation || 'Verified using the same principle.'
-          };
-        }
-        return {
+        const result: StudentDoubtResponse = {
           success: true,
           solution: {
             answer: parsed.answer,
@@ -599,12 +591,11 @@ Return your answer strictly as a valid JSON object matching the requested schema
             commonMistake: parsed.commonMistake || 'Frequent calculation or formula confusion.',
             difficulty: (parsed.difficulty as any) || 'Medium',
             timeTargetSeconds: typeof parsed.timeTargetSeconds === 'number' ? parsed.timeTargetSeconds : 45,
-            relatedTopics: Array.isArray(parsed.relatedTopics) && parsed.relatedTopics.length > 0 ? parsed.relatedTopics : [topic, subject],
-            alternativeMethod: parsed.alternativeMethod || 'Option substitution / ratio approach',
-            simpleExplanation: parsed.simpleExplanation || 'Intuitive view of ' + topic,
-            similarQuestion: similarQ
+            relatedTopics: Array.isArray(parsed.relatedTopics) && parsed.relatedTopics.length > 0 ? parsed.relatedTopics : [topic, subject]
           }
         };
+        if (cacheKey) setBoundedCache(doubtResponseCache, cacheKey, result);
+        return result;
       }
     } catch {
       // Proceed silently to Gemini fallback
@@ -612,74 +603,53 @@ Return your answer strictly as a valid JSON object matching the requested schema
   }
 
   try {
+    let contentPayload: any;
+    if (hasImage) {
+      let cleanBase64 = params.imageData!;
+      if (cleanBase64.includes('base64,')) {
+        cleanBase64 = cleanBase64.split('base64,')[1];
+      }
+      const mime = params.imageMimeType || 'image/jpeg';
+      contentPayload = {
+        parts: [
+          {
+            inlineData: {
+              mimeType: mime,
+              data: cleanBase64
+            }
+          },
+          { text: promptText }
+        ]
+      };
+    } else {
+      contentPayload = promptText;
+    }
+
     const response = await callGeminiWithFallback(async (model, ai) => {
-      let contentPayload: any;
-
-      if (hasImage) {
-        let cleanBase64 = params.imageData!;
-        if (cleanBase64.includes('base64,')) {
-          cleanBase64 = cleanBase64.split('base64,')[1];
-        }
-        const mime = params.imageMimeType || 'image/jpeg';
-        contentPayload = {
-          parts: [
-            {
-              inlineData: {
-                mimeType: mime,
-                data: cleanBase64
-              }
+      return await ai.models.generateContent({
+        model,
+        contents: contentPayload,
+        config: {
+          ...getFastThinkingConfig(model),
+          systemInstruction: 'You are a fast, mathematically accurate SSC CGL teacher. Output concise, clear English JSON.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              answer: { type: Type.STRING },
+              stepByStep: { type: Type.ARRAY, items: { type: Type.STRING } },
+              formula: { type: Type.STRING },
+              shortcut: { type: Type.STRING },
+              examTip: { type: Type.STRING },
+              commonMistake: { type: Type.STRING },
+              difficulty: { type: Type.STRING },
+              timeTargetSeconds: { type: Type.INTEGER },
+              relatedTopics: { type: Type.ARRAY, items: { type: Type.STRING } }
             },
-            {
-              text: promptText
-            }
-          ]
-        };
-      } else {
-        contentPayload = promptText;
-      }
-
-      try {
-        return await ai.models.generateContent({
-          model,
-          contents: contentPayload,
-          config: {
-            systemInstruction: 'You are a master SSC CGL teacher. Always output structured, mathematically accurate solutions for student doubts in clear English.',
-            responseMimeType: 'application/json',
-            responseSchema: {
-              type: Type.OBJECT,
-              properties: {
-                answer: { type: Type.STRING },
-                stepByStep: { type: Type.ARRAY, items: { type: Type.STRING } },
-                formula: { type: Type.STRING },
-                shortcut: { type: Type.STRING },
-                examTip: { type: Type.STRING },
-                commonMistake: { type: Type.STRING },
-                difficulty: { type: Type.STRING },
-                timeTargetSeconds: { type: Type.INTEGER },
-                relatedTopics: { type: Type.ARRAY, items: { type: Type.STRING } },
-                alternativeMethod: { type: Type.STRING },
-                simpleExplanation: { type: Type.STRING },
-                similarQuestion: {
-                  type: Type.OBJECT,
-                  properties: {
-                    question: { type: Type.STRING },
-                    options: { type: Type.ARRAY, items: { type: Type.STRING } },
-                    correctAnswer: { type: Type.STRING },
-                    explanation: { type: Type.STRING }
-                  },
-                  required: ['question', 'options', 'correctAnswer', 'explanation']
-                }
-              },
-              required: ['answer', 'stepByStep', 'formula', 'shortcut', 'examTip', 'commonMistake', 'difficulty', 'relatedTopics']
-            }
+            required: ['answer', 'stepByStep', 'formula', 'shortcut', 'examTip', 'commonMistake', 'difficulty', 'relatedTopics']
           }
-        });
-      } catch {
-        return await ai.models.generateContent({
-          model,
-          contents: hasImage ? contentPayload : `${promptText}\n\nStrictly return your answer as a valid JSON object matching the requested schema.`
-        });
-      }
+        }
+      });
     });
 
     let rawText = '';
@@ -703,9 +673,7 @@ Return your answer strictly as a valid JSON object matching the requested schema
             commonMistake: 'Misreading question constraints or calculation oversight.',
             difficulty: 'Medium',
             timeTargetSeconds: 45,
-            relatedTopics: [topic, subject],
-            alternativeMethod: 'Option substitution method: test candidate values directly.',
-            simpleExplanation: 'Break the problem down step by step and compare with basic examples.'
+            relatedTopics: [topic, subject]
           }
         };
       }
@@ -715,24 +683,7 @@ Return your answer strictly as a valid JSON object matching the requested schema
       };
     }
 
-    // Sanitize similar question options if present
-    let similarQ: any = undefined;
-    if (parsed.similarQuestion && parsed.similarQuestion.question) {
-      const opts = Array.isArray(parsed.similarQuestion.options) ? parsed.similarQuestion.options.map(String) : [];
-      similarQ = {
-        question: parsed.similarQuestion.question,
-        options: [
-          opts[0] || 'Option A',
-          opts[1] || 'Option B',
-          opts[2] || 'Option C',
-          opts[3] || 'Option D'
-        ],
-        correctAnswer: String(parsed.similarQuestion.correctAnswer || opts[0] || 'Option A'),
-        explanation: parsed.similarQuestion.explanation || 'Verified using the same principle.'
-      };
-    }
-
-    return {
+    const result: StudentDoubtResponse = {
       success: true,
       solution: {
         answer: parsed.answer,
@@ -747,12 +698,11 @@ Return your answer strictly as a valid JSON object matching the requested schema
         timeTargetSeconds: typeof parsed.timeTargetSeconds === 'number' ? parsed.timeTargetSeconds : 45,
         relatedTopics: Array.isArray(parsed.relatedTopics) && parsed.relatedTopics.length > 0
           ? parsed.relatedTopics
-          : [topic, subject],
-        alternativeMethod: parsed.alternativeMethod || 'Option substitution / ratio approach',
-        simpleExplanation: parsed.simpleExplanation || 'Intuitive view of ' + topic,
-        similarQuestion: similarQ
+          : [topic, subject]
       }
     };
+    if (cacheKey) setBoundedCache(doubtResponseCache, cacheKey, result);
+    return result;
   } catch (error: any) {
     console.error('solveStudentDoubt Error:', error);
     const status = error.status || (error.error && error.error.code);
@@ -827,6 +777,13 @@ ${followupAction === 'similar_question' ? `{
   "content": "detailed pedagogical response in clear English"
 }`}`;
 
+  const followupCacheKey = followupAction !== 'similar_question'
+    ? `${followupAction}|${subject || ''}|${topic || ''}|${originalQuestion.trim().toLowerCase()}`
+    : '';
+  if (followupCacheKey && followupResponseCache.has(followupCacheKey)) {
+    return followupResponseCache.get(followupCacheKey)!;
+  }
+
   // 1. Try OpenAI if key is configured
   if (getOpenAIKey()) {
     try {
@@ -855,11 +812,13 @@ ${followupAction === 'similar_question' ? `{
             }
           };
         }
-        return {
+        const resObj: DoubtFollowupResponse = {
           success: true,
           action: followupAction,
           content: parsed.content || openAiText.trim()
         };
+        if (followupCacheKey) setBoundedCache(followupResponseCache, followupCacheKey, resObj);
+        return resObj;
       }
     } catch {
       // Proceed silently to Gemini fallback
@@ -872,6 +831,7 @@ ${followupAction === 'similar_question' ? `{
         model,
         contents: prompt,
         config: {
+          ...getFastThinkingConfig(model),
           responseMimeType: 'application/json'
         }
       });
@@ -906,11 +866,13 @@ ${followupAction === 'similar_question' ? `{
       };
     }
 
-    return {
+    const resObj: DoubtFollowupResponse = {
       success: true,
       action: followupAction,
       content: parsed.content || response.text?.trim()
     };
+    if (followupCacheKey) setBoundedCache(followupResponseCache, followupCacheKey, resObj);
+    return resObj;
   } catch (error: any) {
     console.error('generateDoubtFollowup Error:', error);
     return {
@@ -1018,6 +980,7 @@ Return strictly a valid JSON array or object with a "questions" array containing
         model,
         contents: prompt,
         config: {
+          ...getFastThinkingConfig(model),
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.ARRAY,
@@ -1223,6 +1186,7 @@ Return strictly a valid JSON object matching the required schema with keys: stro
         model,
         contents: prompt,
         config: {
+          ...getFastThinkingConfig(model),
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -1392,6 +1356,7 @@ Return strictly a valid JSON object matching the required schema with keys: days
         model,
         contents: prompt,
         config: {
+          ...getFastThinkingConfig(model),
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,

@@ -170,8 +170,8 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex font-sans antialiased">
-      {/* Docked Premium Left Sidebar */}
+    <div className="min-h-screen bg-[#F5F3EE] text-[#111111] flex font-sans antialiased">
+      {/* Docked Studio Left Sidebar */}
       {showSidebar && (
         <Sidebar
           mobileOpen={mobileMenuOpen}
@@ -190,9 +190,9 @@ const AppContent: React.FC = () => {
         {/* Scrollable Page Content Area */}
         <main className={`flex-1 min-w-0 ${
           isLandingPage 
-            ? 'w-full' 
+            ? 'w-full overflow-x-hidden' 
             : isAuthPage 
-            ? 'px-4 py-8 max-w-4xl mx-auto w-full' 
+            ? 'px-4 py-8 max-w-5xl mx-auto w-full' 
             : 'px-4 sm:px-6 lg:px-8 py-6 max-w-7xl mx-auto w-full'
         }`}>
           {renderActivePage()}

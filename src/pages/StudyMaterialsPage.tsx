@@ -102,9 +102,9 @@ export const StudyMaterialsPage: React.FC = () => {
       name: 'Reasoning Ability',
       desc: '23 Topics · Syllogism, Series, Coding, Puzzles',
       icon: Brain,
-      color: 'purple',
-      accentBg: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:border-indigo-300',
-      badgeBg: 'bg-indigo-500/10 text-indigo-700 border-indigo-200'
+      color: 'jet',
+      accentBg: 'bg-stone-100 text-[#111111] border-[#E6E2D8] hover:border-[#111111]',
+      badgeBg: 'bg-stone-200/60 text-[#111111] border-[#E6E2D8]'
     },
     {
       id: 'english',
@@ -132,13 +132,13 @@ export const StudyMaterialsPage: React.FC = () => {
       case 'quantitative-aptitude':
         return { label: 'Quant', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
       case 'reasoning':
-        return { label: 'Reasoning', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+        return { label: 'Reasoning', bg: 'bg-stone-100 text-[#111111] border-[#E6E2D8]' };
       case 'english':
         return { label: 'English', bg: 'bg-sky-50 text-sky-700 border-sky-200' };
       case 'general-awareness':
         return { label: 'Gen Awareness', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
       default:
-        return { label: 'General', bg: 'bg-blue-50 text-blue-700 border-blue-200' };
+        return { label: 'General', bg: 'bg-orange-50 text-[#FF5500] border-orange-200' };
     }
   };
 
@@ -190,47 +190,47 @@ export const StudyMaterialsPage: React.FC = () => {
   const pagedMaterials = displayedMaterials.slice(0, visibleCount);
 
   return (
-    <div className="space-y-8 py-2 text-slate-900">
+    <div className="space-y-8 py-2 text-[#111111]">
       
       {/* 1. Header & Digital Library Hero Showcase */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1E3A8A] text-white border border-slate-800 p-6 sm:p-8 shadow-md">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#3B82F6_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
+      <section className="relative overflow-hidden rounded-3xl bg-[#0D0D0D] text-white border border-white/10 p-6 sm:p-8 shadow-md">
+        <div className="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-[#FF5500]/15 blur-3xl pointer-events-none" />
         
         <div className="relative z-10 max-w-4xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+          <div className="editorial-rule text-[#FF7733]">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF5500]" />
             <span>SSC CGL Complete Digital Library · Tier-1 & Tier-2</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             Notes & PDF Study Materials
           </h1>
 
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-3xl">
+          <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed max-w-3xl">
             Access over 200+ authentic exam-focused study resources covering all 98 SSC CGL subjects topics, complete formula books, topic-wise PYQs from 2021–2024, sectional drills, full-length CBT mock PDFs, and 48-hour revision capsules.
           </p>
 
           {/* Quick Metrics Counter Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3">
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-center">
-              <div className="text-xl font-black text-amber-400">98</div>
-              <div className="text-[10px] text-slate-300 uppercase font-semibold">Detailed Notes</div>
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+              <div className="text-xl font-black text-[#FF5500]">98</div>
+              <div className="text-[10px] text-[#A1A1AA] uppercase font-semibold">Detailed Notes</div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-center">
-              <div className="text-xl font-black text-purple-400">115+</div>
-              <div className="text-[10px] text-slate-300 uppercase font-semibold">PDF Books & Sets</div>
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+              <div className="text-xl font-black text-white">115+</div>
+              <div className="text-[10px] text-[#A1A1AA] uppercase font-semibold">PDF Books & Sets</div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-center">
-              <div className="text-xl font-black text-sky-400">15</div>
-              <div className="text-[10px] text-slate-300 uppercase font-semibold">Formula Sheets</div>
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
+              <div className="text-xl font-black text-amber-400">15</div>
+              <div className="text-[10px] text-[#A1A1AA] uppercase font-semibold">Formula Sheets</div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-center">
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center">
               <div className="text-xl font-black text-emerald-400">50</div>
-              <div className="text-[10px] text-slate-300 uppercase font-semibold">Practice Sets</div>
+              <div className="text-[10px] text-[#A1A1AA] uppercase font-semibold">Practice Sets</div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-center col-span-2 sm:col-span-1">
-              <div className="text-xl font-black text-rose-400">30+</div>
-              <div className="text-[10px] text-slate-300 uppercase font-semibold">Mock & PYQ Sets</div>
+            <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-center col-span-2 sm:col-span-1">
+              <div className="text-xl font-black text-[#FF7733]">30+</div>
+              <div className="text-[10px] text-[#A1A1AA] uppercase font-semibold">Mock & PYQ Sets</div>
             </div>
           </div>
 
@@ -241,15 +241,15 @@ export const StudyMaterialsPage: React.FC = () => {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-blue-600" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+            <Layers className="w-4 h-4 text-[#FF5500]" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#111111]">
               Browse by Subject Catalog
             </h2>
           </div>
           {selectedSubject !== 'all' && (
             <button
               onClick={() => setSelectedSubject('all')}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+              className="text-xs font-semibold text-[#FF5500] hover:text-[#E64D00] transition-colors cursor-pointer"
             >
               Show All Subjects
             </button>
@@ -270,8 +270,8 @@ export const StudyMaterialsPage: React.FC = () => {
                 }}
                 className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between group ${
                   isSelected 
-                    ? 'bg-blue-50/70 border-blue-500 shadow-md ring-2 ring-blue-500/20' 
-                    : 'bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-sm'
+                    ? 'bg-[#FF5500]/5 border-[#FF5500] shadow-md ring-2 ring-[#FF5500]/20' 
+                    : 'bg-[#FAF8F4] border-[#E6E2D8] hover:border-[#111111] hover:shadow-sm'
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -279,20 +279,20 @@ export const StudyMaterialsPage: React.FC = () => {
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    <h3 className="text-sm font-bold text-[#111111] group-hover:text-[#FF5500] transition-colors">
                       {sub.name}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                    <p className="text-xs text-[#52525B] mt-0.5 line-clamp-1">
                       {sub.desc}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold">
-                  <span className={isSelected ? 'text-blue-700 font-bold' : 'text-slate-500'}>
+                <div className="mt-3 pt-2.5 border-t border-[#E6E2D8] flex items-center justify-between text-[11px] font-semibold">
+                  <span className={isSelected ? 'text-[#FF5500] font-bold' : 'text-[#52525B]'}>
                     {isSelected ? 'Filtered' : 'Click to filter'}
                   </span>
-                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'text-blue-600 rotate-90' : 'text-slate-400 group-hover:translate-x-0.5'}`} />
+                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? 'text-[#FF5500] rotate-90' : 'text-[#71717A] group-hover:translate-x-0.5'}`} />
                 </div>
               </div>
             );
@@ -305,12 +305,12 @@ export const StudyMaterialsPage: React.FC = () => {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-amber-500" />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+              <Flame className="w-4 h-4 text-[#FF5500]" />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#111111]">
                 Recommended by Toppers · High Yield
               </h2>
             </div>
-            <span className="text-xs text-blue-600 font-semibold">Must-Revise Before CBT</span>
+            <span className="text-xs text-[#FF5500] font-semibold">Must-Revise Before CBT</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -322,42 +322,42 @@ export const StudyMaterialsPage: React.FC = () => {
                 <div
                   key={feat.id}
                   onClick={() => setActiveReadingNote(feat)}
-                  className="p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-400 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
+                  className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] hover:border-[#FF5500] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.bg}`}>
                         {badge.label}
                       </span>
-                      <span className="text-[10px] font-bold text-blue-700 px-2 py-0.5 rounded bg-blue-50 border border-blue-200">
+                      <span className="text-[10px] font-bold text-[#FF5500] px-2 py-0.5 rounded bg-[#FF5500]/10 border border-[#FF5500]/20">
                         {feat.category}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                    <h3 className="text-sm font-bold text-[#111111] group-hover:text-[#FF5500] transition-colors line-clamp-2">
                       {feat.title}
                     </h3>
 
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#52525B] line-clamp-2 leading-relaxed">
                       {feat.summary}
                     </p>
 
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500 pt-1">
+                    <div className="flex items-center gap-3 text-[11px] text-[#71717A] pt-1">
                       <span>{feat.pagesCount || 20} Pages</span>
-                      <span>•</span>
+                      <span>·</span>
                       <span>{feat.questionsCount || 40} Qs</span>
-                      <span>•</span>
-                      <span className="text-slate-700 font-semibold">{feat.fileSizeFormatted || '2.4 MB'}</span>
+                      <span>·</span>
+                      <span className="text-[#111111] font-semibold">{feat.fileSizeFormatted || '2.4 MB'}</span>
                     </div>
                   </div>
 
-                  <div className="pt-4 mt-2 border-t border-slate-100 flex items-center justify-between">
+                  <div className="pt-4 mt-2 border-t border-[#E6E2D8] flex items-center justify-between">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setActiveViewingPdf(feat);
                       }}
-                      className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[#FF5500] hover:text-[#E64D00] flex items-center gap-1 cursor-pointer"
                     >
                       <span>Read PDF</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -366,7 +366,7 @@ export const StudyMaterialsPage: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={(e) => handleDownloadClick(e, feat)}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white border border-[#E6E2D8] hover:border-[#111111] text-[#52525B] hover:text-[#111111] transition-colors cursor-pointer"
                         title="Download offline"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -376,7 +376,7 @@ export const StudyMaterialsPage: React.FC = () => {
                         className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
                           isSaved 
                             ? 'bg-amber-50 text-amber-600 border-amber-300' 
-                            : 'bg-slate-100 text-slate-400 border-slate-200 hover:text-slate-700'
+                            : 'bg-white text-[#71717A] border-[#E6E2D8] hover:text-[#111111]'
                         }`}
                         title="Bookmark"
                       >
@@ -400,10 +400,10 @@ export const StudyMaterialsPage: React.FC = () => {
               setSelectedCategory(tab.id);
               setVisibleCount(12);
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold tracking-tight whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold tracking-tight whitespace-nowrap transition-all cursor-pointer ${
               selectedCategory === tab.id
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-[#111111] text-white shadow-sm'
+                : 'bg-[#FAF8F4] border border-[#E6E2D8] text-[#52525B] hover:text-[#111111] hover:bg-white'
             }`}
           >
             {tab.label}
@@ -412,11 +412,11 @@ export const StudyMaterialsPage: React.FC = () => {
       </section>
 
       {/* 5. Search and Multi-Filter Controls */}
-      <section className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-4">
+      <section className="p-4 sm:p-5 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-sm space-y-4">
         
         {/* Large Search Bar */}
         <div className="relative w-full">
-          <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#71717A]" />
           <input
             type="text"
             value={searchQuery}
@@ -425,12 +425,12 @@ export const StudyMaterialsPage: React.FC = () => {
               setVisibleCount(12);
             }}
             placeholder="Search across 200+ notes, formulas, topics, tricks, or PYQs..."
-            className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+            className="w-full pl-11 pr-4 py-3 rounded-xl border border-[#E6E2D8] bg-white text-xs sm:text-sm text-[#111111] placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#FF5500]/20 focus:border-[#FF5500] transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#111111] p-1 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -448,7 +448,7 @@ export const StudyMaterialsPage: React.FC = () => {
                 setSelectedSubject(e.target.value);
                 setVisibleCount(12);
               }}
-              className="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="py-2 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
             >
               <option value="all">All 4 Subjects</option>
               <option value="quantitative-aptitude">Quantitative Aptitude</option>
@@ -464,7 +464,7 @@ export const StudyMaterialsPage: React.FC = () => {
                 setSelectedResourceType(e.target.value);
                 setVisibleCount(12);
               }}
-              className="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="py-2 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
             >
               <option value="all">All Resource Types</option>
               <option value="note">Topic Notes</option>
@@ -483,7 +483,7 @@ export const StudyMaterialsPage: React.FC = () => {
                 setSelectedYear(e.target.value);
                 setVisibleCount(12);
               }}
-              className="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="py-2 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
             >
               <option value="all">All Years</option>
               <option value="2025">2025 Edition / Model</option>
@@ -500,7 +500,7 @@ export const StudyMaterialsPage: React.FC = () => {
                 setSelectedDifficulty(e.target.value);
                 setVisibleCount(12);
               }}
-              className="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="py-2 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
             >
               <option value="all">All Difficulties</option>
               <option value="Easy">Easy Level</option>
@@ -520,7 +520,7 @@ export const StudyMaterialsPage: React.FC = () => {
                   setSearchQuery('');
                   setSortBy('recent');
                 }}
-                className="py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                className="py-2 px-3 rounded-full text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -529,11 +529,11 @@ export const StudyMaterialsPage: React.FC = () => {
 
           {/* Sort By Dropdown */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 hidden sm:inline">Sort:</span>
+            <span className="text-xs text-[#71717A] hidden sm:inline">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="py-2 px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="py-2 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500] cursor-pointer"
             >
               <option value="recent">Recently Added</option>
               <option value="views">Most Viewed</option>
@@ -552,24 +552,24 @@ export const StudyMaterialsPage: React.FC = () => {
       {/* 6. Materials Grid */}
       <section className="space-y-6">
         
-        <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+        <div className="flex items-center justify-between text-xs text-[#52525B] px-1">
           <span>
-            Showing <strong className="text-slate-900">{pagedMaterials.length}</strong> of <strong className="text-slate-900">{displayedMaterials.length}</strong> study resources
+            Showing <strong className="text-[#111111]">{pagedMaterials.length}</strong> of <strong className="text-[#111111]">{displayedMaterials.length}</strong> study resources
           </span>
           {selectedCategory === 'bookmarked' && (
-            <span className="text-amber-600 font-semibold">Your Saved Bookmarks</span>
+            <span className="text-[#FF5500] font-semibold">Your Saved Bookmarks</span>
           )}
         </div>
 
         {loading ? (
-          <div className="py-28 text-center text-xs text-slate-500 animate-pulse">
+          <div className="py-28 text-center text-xs text-[#71717A] animate-pulse">
             Loading digital study library resources...
           </div>
         ) : displayedMaterials.length === 0 ? (
-          <div className="py-24 text-center rounded-2xl bg-white border border-slate-200 p-8 space-y-3 shadow-sm">
-            <FileText className="w-12 h-12 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-slate-900">No Study Materials Found</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <div className="py-24 text-center rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] p-8 space-y-3 shadow-sm">
+            <FileText className="w-12 h-12 text-[#71717A] mx-auto" />
+            <h3 className="text-base font-bold text-[#111111]">No Study Materials Found</h3>
+            <p className="text-xs text-[#52525B] max-w-sm mx-auto">
               Try adjusting your search query or clearing specific subject, category, and difficulty filters.
             </p>
             <button
@@ -581,7 +581,7 @@ export const StudyMaterialsPage: React.FC = () => {
                 setSelectedYear('all');
                 setSearchQuery('');
               }}
-              className="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-[#FF5500] text-white font-bold text-xs hover:bg-[#E64D00] transition-colors cursor-pointer"
             >
               Clear All Filters
             </button>
@@ -596,7 +596,7 @@ export const StudyMaterialsPage: React.FC = () => {
                 <div
                   key={item.id}
                   onClick={() => setActiveReadingNote(item)}
-                  className="p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between group"
+                  className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] hover:border-[#FF5500] hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
                     
@@ -606,7 +606,7 @@ export const StudyMaterialsPage: React.FC = () => {
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${badge.bg}`}>
                           {badge.label}
                         </span>
-                        <span className="text-[10px] font-semibold text-slate-600 px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+                        <span className="text-[10px] font-semibold text-[#52525B] px-2 py-0.5 rounded bg-white border border-[#E6E2D8]">
                           {item.category}
                         </span>
                       </div>
@@ -624,47 +624,47 @@ export const StudyMaterialsPage: React.FC = () => {
 
                     {/* Title */}
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                      <h3 className="text-sm font-bold text-[#111111] group-hover:text-[#FF5500] transition-colors line-clamp-2">
                         {item.title}
                       </h3>
-                      <div className="text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-2">
+                      <div className="text-[11px] font-medium text-[#71717A] mt-1 flex items-center gap-2">
                         <span>{item.topic}</span>
                         {item.yearRelevance && (
                           <>
-                            <span>•</span>
-                            <span className="text-blue-600 font-semibold">{item.yearRelevance}</span>
+                            <span>·</span>
+                            <span className="text-[#FF5500] font-semibold">{item.yearRelevance}</span>
                           </>
                         )}
                       </div>
                     </div>
 
                     {/* Summary */}
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#52525B] line-clamp-2 leading-relaxed">
                       {item.summary}
                     </p>
 
                     {/* Meta stats */}
-                    <div className="flex items-center gap-3 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
-                      <span className="font-medium text-slate-700">{item.pagesCount || 14} Pages</span>
-                      <span>•</span>
+                    <div className="flex items-center gap-3 text-[11px] text-[#71717A] pt-1 border-t border-[#E6E2D8]">
+                      <span className="font-medium text-[#111111]">{item.pagesCount || 14} Pages</span>
+                      <span>·</span>
                       <span>{item.questionsCount || 30} Qs</span>
-                      <span>•</span>
-                      <span className="font-medium text-slate-700">{item.fileSizeFormatted || '1.8 MB'}</span>
-                      <span>•</span>
+                      <span>·</span>
+                      <span className="font-medium text-[#111111]">{item.fileSizeFormatted || '1.8 MB'}</span>
+                      <span>·</span>
                       <span>{item.readTimeMinutes} min read</span>
                     </div>
 
                   </div>
 
                   {/* Bottom Action Buttons */}
-                  <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div className="pt-4 mt-3 border-t border-[#E6E2D8] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setActiveReadingNote(item);
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors cursor-pointer flex items-center gap-1 shadow-sm"
+                        className="px-3.5 py-1.5 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white font-bold text-xs transition-colors cursor-pointer flex items-center gap-1 shadow-sm"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Read Note</span>
@@ -675,7 +675,7 @@ export const StudyMaterialsPage: React.FC = () => {
                           e.stopPropagation();
                           setActiveViewingPdf(item);
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-semibold text-xs border border-slate-200 transition-colors cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-full bg-white hover:bg-[#F5F3EE] text-[#111111] font-semibold text-xs border border-[#E6E2D8] transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>View PDF</span>
@@ -685,7 +685,7 @@ export const StudyMaterialsPage: React.FC = () => {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={(e) => handleDownloadClick(e, item)}
-                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white hover:bg-[#F5F3EE] border border-[#E6E2D8] text-[#52525B] hover:text-[#111111] transition-colors cursor-pointer"
                         title="Download offline"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -696,7 +696,7 @@ export const StudyMaterialsPage: React.FC = () => {
                         className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
                           isSaved 
                             ? 'bg-amber-50 text-amber-600 border-amber-300' 
-                            : 'bg-slate-100 text-slate-400 border-slate-200 hover:text-slate-700'
+                            : 'bg-white text-[#71717A] border-[#E6E2D8] hover:text-[#111111]'
                         }`}
                         title={isSaved ? 'Bookmarked' : 'Add to Bookmarks'}
                       >
@@ -716,7 +716,7 @@ export const StudyMaterialsPage: React.FC = () => {
           <div className="pt-6 text-center">
             <button
               onClick={() => setVisibleCount(prev => prev + 12)}
-              className="px-6 py-3 rounded-xl bg-white hover:bg-slate-50 text-blue-600 hover:text-blue-700 font-bold text-xs border border-slate-200 shadow-sm transition-all cursor-pointer"
+              className="px-6 py-3 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
             >
               Load More Study Materials ({displayedMaterials.length - visibleCount} remaining)
             </button>

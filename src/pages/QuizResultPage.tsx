@@ -71,7 +71,7 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
         <p>No test results available to display.</p>
         <button
           onClick={() => setActivePage('mock-tests')}
-          className="px-4 py-2 rounded-md bg-[#2563EB] text-white text-xs font-semibold cursor-pointer"
+          className="px-5 py-2 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-semibold cursor-pointer transition-colors"
         >
           Go to Mock Tests
         </button>
@@ -92,7 +92,7 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
     performanceColor = 'text-[#16A34A]';
   } else if (result.score >= 115) {
     performanceMessage = 'Good Solid Effort. You are approaching the Tier-1 cutoff benchmark. Minimizing negative marks in English and improving calculation speed in Quantitative Aptitude will push your score past 140+.';
-    performanceColor = 'text-[#2563EB]';
+    performanceColor = 'text-[#FF5500]';
   } else {
     performanceMessage = 'Needs Systematic Revision. Review incorrect responses below, strengthen core formulas from Study Materials, and practice sectional speed drills before taking your next full mock.';
     performanceColor = 'text-[#F59E0B]';
@@ -144,13 +144,13 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
       {/* 1. Header & Navigation */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-semibold text-[#2563EB]">
+          <div className="editorial-rule text-[#FF5500]">
             Examination Complete · Detailed Scorecard
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] mt-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] mt-1">
             {result.testTitle}
           </h1>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="text-xs text-[#52525B] mt-0.5">
             Submitted on {new Date(result.completedAt).toLocaleDateString()} · SSC CGL Tier 1 CBT Evaluation
           </p>
         </div>
@@ -158,15 +158,15 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setActivePage('dashboard')}
-            className="px-4 py-2 rounded-md border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-full border border-[#E6E2D8] bg-white hover:border-[#111111] text-[#111111] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            <LayoutDashboard className="w-3.5 h-3.5 text-[#64748B]" />
+            <LayoutDashboard className="w-3.5 h-3.5 text-[#52525B]" />
             <span>Return to Dashboard</span>
           </button>
 
           <button
             onClick={() => setActivePage('mock-tests')}
-            className="px-4 py-2 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="px-5 py-2 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Take Another Test</span>
@@ -178,37 +178,37 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         
         {/* Total Score */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-xs font-semibold text-[#64748B] mb-1">
+        <div className="bg-[#FAF8F4] p-4 rounded-2xl border border-[#E6E2D8] shadow-xs">
+          <div className="text-xs font-semibold text-[#52525B] mb-1">
             Total Score
           </div>
-          <div className="text-2xl font-bold text-[#0F172A] tabular-nums">
+          <div className="font-display text-2xl font-bold text-[#111111] tabular-nums">
             {result.score}
           </div>
-          <div className="text-[11px] text-[#64748B] mt-0.5">
+          <div className="text-[11px] text-[#71717A] mt-0.5">
             out of {result.maxScore} marks
           </div>
         </div>
 
         {/* Percentage */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-xs font-semibold text-[#64748B] mb-1">
+        <div className="bg-[#FAF8F4] p-4 rounded-2xl border border-[#E6E2D8] shadow-xs">
+          <div className="text-xs font-semibold text-[#52525B] mb-1">
             Percentage
           </div>
-          <div className="text-2xl font-bold text-[#2563EB] tabular-nums">
+          <div className="font-display text-2xl font-bold text-[#FF5500] tabular-nums">
             {percentage}%
           </div>
-          <div className="text-[11px] text-[#64748B] mt-0.5">
+          <div className="text-[11px] text-[#71717A] mt-0.5">
             UR Cutoff: 70.0%
           </div>
         </div>
 
         {/* Accuracy */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-xs font-semibold text-[#64748B] mb-1">
+        <div className="bg-[#FAF8F4] p-4 rounded-2xl border border-[#E6E2D8] shadow-xs">
+          <div className="text-xs font-semibold text-[#52525B] mb-1">
             Accuracy
           </div>
-          <div className="text-2xl font-bold text-[#16A34A] tabular-nums">
+          <div className="font-display text-2xl font-bold text-[#16A34A] tabular-nums">
             {result.accuracyPercentage}%
           </div>
           <div className="text-[11px] text-[#16A34A] font-medium mt-0.5">
@@ -217,24 +217,24 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
         </div>
 
         {/* Correct Answers */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-xs font-semibold text-[#64748B] mb-1">
+        <div className="bg-[#FAF8F4] p-4 rounded-2xl border border-[#E6E2D8] shadow-xs">
+          <div className="text-xs font-semibold text-[#52525B] mb-1">
             Correct Answers
           </div>
-          <div className="text-2xl font-bold text-[#16A34A] tabular-nums">
+          <div className="font-display text-2xl font-bold text-[#16A34A] tabular-nums">
             {result.correctAnswers}
           </div>
-          <div className="text-[11px] text-[#64748B] mt-0.5">
+          <div className="text-[11px] text-[#71717A] mt-0.5">
             +{result.correctAnswers * 2} marks
           </div>
         </div>
 
         {/* Wrong Answers */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-xs font-semibold text-[#64748B] mb-1">
+        <div className="bg-[#FAF8F4] p-4 rounded-2xl border border-[#E6E2D8] shadow-xs">
+          <div className="text-xs font-semibold text-[#52525B] mb-1">
             Wrong Answers
           </div>
-          <div className="text-2xl font-bold text-[#DC2626] tabular-nums">
+          <div className="font-display text-2xl font-bold text-[#DC2626] tabular-nums">
             {result.wrongAnswers}
           </div>
           <div className="text-[11px] text-[#DC2626] mt-0.5">
@@ -243,14 +243,14 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
         </div>
 
         {/* Time Taken */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-xs">
-          <div className="text-xs font-semibold text-[#64748B] mb-1">
+        <div className="bg-[#FAF8F4] p-4 rounded-2xl border border-[#E6E2D8] shadow-xs">
+          <div className="text-xs font-semibold text-[#52525B] mb-1">
             Time Taken
           </div>
-          <div className="text-2xl font-bold text-[#0F172A] tabular-nums">
+          <div className="font-display text-2xl font-bold text-[#111111] tabular-nums">
             {timeTakenMinutes}m {timeTakenSeconds}s
           </div>
-          <div className="text-[11px] text-[#64748B] mt-0.5">
+          <div className="text-[11px] text-[#71717A] mt-0.5">
             60m allowed
           </div>
         </div>
@@ -258,29 +258,29 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
       </div>
 
       {/* 3. Performance Message & Diagnosis */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-2">
+      <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 shadow-xs space-y-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#2563EB]" />
-          <h2 className="text-sm font-bold text-[#0F172A]">
+          <Sparkles className="w-4 h-4 text-[#FF5500]" />
+          <h2 className="text-sm font-bold text-[#111111]">
             Performance Analysis & Diagnostic Feedback
           </h2>
         </div>
-        <p className="text-xs text-[#0F172A] leading-relaxed">
+        <p className="text-xs text-[#374151] leading-relaxed">
           {performanceMessage}
         </p>
       </div>
 
       {/* 4. Section-Wise Breakdown Table */}
       {result.sectionBreakdown && result.sectionBreakdown.length > 0 && (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4">
-          <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+        <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 shadow-xs space-y-4">
+          <h3 className="text-xs font-bold text-[#111111] uppercase tracking-wider">
             Subject-Wise Score Breakdown
           </h3>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-[#64748B] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E6E2D8] text-[#52525B] bg-[#F5F3EE]">
                   <th className="py-2.5 px-3 font-semibold">Subject Section</th>
                   <th className="py-2.5 px-3 font-semibold">Score</th>
                   <th className="py-2.5 px-3 font-semibold">Attempted</th>
@@ -289,17 +289,17 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
                   <th className="py-2.5 px-3 font-semibold text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-[#E6E2D8]">
                 {result.sectionBreakdown.map((sec, idx) => (
-                  <tr key={idx} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="py-3 px-3 font-semibold text-[#0F172A]">
+                  <tr key={idx} className="hover:bg-white transition-colors">
+                    <td className="py-3 px-3 font-semibold text-[#111111]">
                       {sec.subjectName}
                     </td>
                     <td className="py-3 px-3">
-                      <span className="font-bold text-[#0F172A] tabular-nums">{sec.score}</span>
-                      <span className="text-[#64748B]"> / {sec.maxScore}</span>
+                      <span className="font-bold text-[#111111] tabular-nums">{sec.score}</span>
+                      <span className="text-[#52525B]"> / {sec.maxScore}</span>
                     </td>
-                    <td className="py-3 px-3 tabular-nums text-[#64748B]">
+                    <td className="py-3 px-3 tabular-nums text-[#52525B]">
                       {sec.attempted} Qs
                     </td>
                     <td className="py-3 px-3 tabular-nums">
@@ -310,7 +310,7 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
                     </td>
                     <td className="py-3 px-3 text-right">
                       <span className={`text-[11px] font-semibold ${
-                        sec.score >= 35 ? 'text-[#16A34A]' : sec.score >= 25 ? 'text-[#2563EB]' : 'text-[#F59E0B]'
+                        sec.score >= 35 ? 'text-[#16A34A]' : sec.score >= 25 ? 'text-[#FF5500]' : 'text-[#F59E0B]'
                       }`}>
                         {sec.score >= 35 ? 'Strong' : sec.score >= 25 ? 'Average' : 'Needs Practice'}
                       </span>
@@ -324,56 +324,56 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
       )}
 
       {/* 5. Review Answers Section */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-xs space-y-4">
+      <div className="bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl p-5 shadow-xs space-y-4">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E2D8]">
           <div>
-            <h3 className="text-sm font-bold text-[#0F172A]">
+            <h3 className="text-sm font-bold text-[#111111]">
               Review Questions & Step-by-Step Solutions
             </h3>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#52525B] mt-0.5">
               Compare your selected option with the verified answer and study shortcuts
             </p>
           </div>
 
           {/* Filter segment tabs */}
-          <div className="flex items-center gap-1 p-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs font-semibold">
+          <div className="flex items-center gap-1 p-1 bg-[#F5F3EE] border border-[#E6E2D8] rounded-xl text-xs font-semibold">
             <button
               onClick={() => setActiveReviewFilter('all')}
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 activeReviewFilter === 'all'
-                  ? 'bg-white text-[#0F172A] shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#111111] text-white shadow-xs'
+                  : 'text-[#52525B] hover:text-[#111111]'
               }`}
             >
               All ({questionRecords.length})
             </button>
             <button
               onClick={() => setActiveReviewFilter('correct')}
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 activeReviewFilter === 'correct'
                   ? 'bg-white text-[#16A34A] shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  : 'text-[#52525B] hover:text-[#111111]'
               }`}
             >
               Correct ({result.correctAnswers})
             </button>
             <button
               onClick={() => setActiveReviewFilter('wrong')}
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 activeReviewFilter === 'wrong'
                   ? 'bg-white text-[#DC2626] shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  : 'text-[#52525B] hover:text-[#111111]'
               }`}
             >
               Wrong ({result.wrongAnswers})
             </button>
             <button
               onClick={() => setActiveReviewFilter('unattempted')}
-              className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 activeReviewFilter === 'unattempted'
-                  ? 'bg-white text-[#64748B] shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-white text-[#111111] shadow-xs'
+                  : 'text-[#52525B] hover:text-[#111111]'
               }`}
             >
               Skipped ({result.unattemptedQuestions})
@@ -391,12 +391,12 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
             return (
               <div
                 key={item.questionId}
-                className="border border-[#E2E8F0] rounded-xl overflow-hidden transition-all bg-white"
+                className="border border-[#E6E2D8] rounded-xl overflow-hidden transition-all bg-white"
               >
                 {/* Collapsible Question Row */}
                 <div
                   onClick={() => setExpandedQuestionId(isExpanded ? null : item.questionId)}
-                  className="p-4 flex items-start justify-between gap-4 cursor-pointer hover:bg-[#F8FAFC]"
+                  className="p-4 flex items-start justify-between gap-4 cursor-pointer hover:bg-[#FAF8F4]"
                 >
                   <div className="flex items-start gap-3">
                     <span className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
@@ -404,45 +404,45 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
                         ? 'bg-[#16A34A] text-white'
                         : isAnswered
                         ? 'bg-[#DC2626] text-white'
-                        : 'bg-[#E2E8F0] text-[#64748B]'
+                        : 'bg-[#E6E2D8] text-[#52525B]'
                     }`}>
                       {item.isCorrect ? '✓' : isAnswered ? '✗' : '-'}
                     </span>
 
                     <div>
-                      <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                      <div className="flex items-center gap-2 text-[11px] text-[#52525B]">
                         <span>Question {idx + 1}</span>
                         <span aria-hidden="true">·</span>
                         <span>{q?.topic || 'General Topic'}</span>
                         <span aria-hidden="true">·</span>
-                        <span className={item.isCorrect ? 'text-[#16A34A] font-semibold' : isAnswered ? 'text-[#DC2626] font-semibold' : 'text-[#64748B]'}>
+                        <span className={item.isCorrect ? 'text-[#16A34A] font-semibold' : isAnswered ? 'text-[#DC2626] font-semibold' : 'text-[#52525B]'}>
                           {item.isCorrect ? '+2.0 Marks' : isAnswered ? '-0.50 Marks' : '0.0 Marks (Skipped)'}
                         </span>
                       </div>
 
-                      <p className="text-xs font-medium text-[#0F172A] mt-1 line-clamp-2">
+                      <p className="text-xs font-medium text-[#111111] mt-1 line-clamp-2">
                         {q?.question || 'Question content loading...'}
                       </p>
                     </div>
                   </div>
 
-                  <button className="text-[#64748B] hover:text-[#0F172A] shrink-0 mt-1">
+                  <button className="text-[#52525B] hover:text-[#111111] shrink-0 mt-1">
                     {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </button>
                 </div>
 
                 {/* Expanded Detailed Solution */}
                 {isExpanded && q && (
-                  <div className="p-4 pt-0 border-t border-[#E2E8F0] bg-[#F8FAFC] space-y-4 text-xs">
+                  <div className="p-4 pt-0 border-t border-[#E6E2D8] bg-[#FAF8F4] space-y-4 text-xs">
                     
                     {/* All Options list */}
                     <div className="space-y-2 pt-3">
-                      <div className="font-semibold text-[#64748B]">Options:</div>
+                      <div className="font-semibold text-[#52525B]">Options:</div>
                       {q.options.map((opt, oIdx) => {
                         const isCorrectOption = oIdx === q.correctAnswer;
                         const isSelectedByStudent = item.selectedOption === oIdx;
 
-                        let optClass = 'bg-white border-[#E2E8F0] text-[#0F172A]';
+                        let optClass = 'bg-white border-[#E6E2D8] text-[#111111]';
                         if (isCorrectOption) {
                           optClass = 'bg-green-50 border-[#16A34A] text-[#16A34A] font-semibold';
                         } else if (isSelectedByStudent && !item.isCorrect) {
@@ -475,25 +475,25 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
                     </div>
 
                     {/* Step-by-Step Explanation */}
-                    <div className="p-3.5 rounded-lg bg-white border border-[#E2E8F0] space-y-1.5">
-                      <div className="font-bold text-[#0F172A]">
+                    <div className="p-3.5 rounded-xl bg-white border border-[#E6E2D8] space-y-1.5">
+                      <div className="font-bold text-[#111111]">
                         Step-by-Step Solution:
                       </div>
-                      <p className="text-xs text-[#0F172A] leading-relaxed whitespace-pre-line">
+                      <p className="text-xs text-[#374151] leading-relaxed whitespace-pre-line">
                         {q.explanation}
                       </p>
 
                       {q.shortcutTrick && (
-                        <div className="mt-2 pt-2 border-t border-[#E2E8F0] text-[11px] text-[#2563EB] font-medium">
+                        <div className="mt-2 pt-2 border-t border-[#E6E2D8] text-[11px] text-[#FF5500] font-medium">
                           💡 <span className="font-bold">Shortcut Trick:</span> {q.shortcutTrick}
                         </div>
                       )}
 
-                      <div className="mt-3 pt-3 border-t border-[#E2E8F0] flex items-center justify-between">
-                        <span className="text-[11px] text-[#64748B]">Need deeper explanation or shortcut trick?</span>
+                      <div className="mt-3 pt-3 border-t border-[#E6E2D8] flex items-center justify-between">
+                        <span className="text-[11px] text-[#52525B]">Need deeper explanation or shortcut trick?</span>
                         <button
                           onClick={() => handleAskDoubt(q, item)}
-                          className="px-3 py-1.5 rounded-md bg-[#EFF6FF] hover:bg-blue-100 text-[#2563EB] border border-[#BFDBFE] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+                          className="px-3.5 py-1.5 rounded-full bg-[#FF5500]/10 hover:bg-[#FF5500] text-[#FF5500] hover:text-white border border-[#FF5500]/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
                         >
                           <Bot className="w-3.5 h-3.5" />
                           <span>Ask AI Doubt Support</span>
@@ -511,13 +511,13 @@ export const QuizResultPage: React.FC<QuizResultPageProps> = ({ result: propResu
       </div>
 
       {/* Return to Dashboard Footer CTA */}
-      <div className="flex items-center justify-between p-4 bg-white border border-[#E2E8F0] rounded-xl shadow-xs">
-        <span className="text-xs text-[#64748B]">
+      <div className="flex items-center justify-between p-4 bg-[#FAF8F4] border border-[#E6E2D8] rounded-2xl shadow-xs">
+        <span className="text-xs text-[#52525B]">
           Want to track your cumulative mock trends and all-India percentile?
         </span>
         <button
           onClick={() => setActivePage('analytics')}
-          className="px-4 py-2 rounded-md bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+          className="px-5 py-2 rounded-full bg-[#111111] hover:bg-[#FF5500] text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
         >
           <span>View Performance Analytics</span>
           <ArrowRight className="w-3.5 h-3.5" />

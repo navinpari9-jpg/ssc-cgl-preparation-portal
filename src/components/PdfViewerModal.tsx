@@ -113,26 +113,26 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-      <div className={`w-full ${isFullscreen ? 'h-screen max-w-none rounded-none' : 'max-w-6xl h-[92vh] rounded-2xl'} bg-slate-900 border border-slate-800 text-slate-100 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200`}>
+    <div className="fixed inset-0 z-50 bg-[#0D0D0D]/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div className={`w-full ${isFullscreen ? 'h-screen max-w-none rounded-none' : 'max-w-6xl h-[92vh] rounded-2xl'} bg-[#0D0D0D] border border-white/10 text-slate-100 shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200`}>
         
         {/* Top Control Toolbar */}
-        <header className="h-16 px-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <header className="h-16 px-4 bg-[#0D0D0D] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
           
           {/* Document Title & Badge */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#FF5500]/20 text-[#FF5500] border border-[#FF5500]/30 flex items-center justify-center shrink-0">
               <FileText className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-white truncate max-w-md">
                 {material.title}
               </h2>
-              <div className="text-[11px] text-slate-400 flex items-center gap-2">
-                <span className="font-semibold text-blue-400">{material.category}</span>
-                <span>•</span>
+              <div className="text-[11px] text-[#A1A1AA] flex items-center gap-2">
+                <span className="font-semibold text-[#FF7733]">{material.category}</span>
+                <span>·</span>
                 <span>{material.fileSizeFormatted || '2.4 MB'}</span>
-                <span>•</span>
+                <span>·</span>
                 <span className="text-emerald-400 font-semibold">{material.yearRelevance || '2025 Edition'}</span>
               </div>
             </div>
@@ -142,7 +142,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
           <div className="flex items-center gap-2">
             
             {/* Page Navigator */}
-            <div className="flex items-center rounded-lg bg-slate-800 p-1 border border-slate-700">
+            <div className="flex items-center rounded-lg bg-white/5 p-1 border border-white/10">
               <button
                 onClick={handlePrevPage}
                 disabled={currentPage <= 1}
@@ -153,7 +153,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               </button>
               
               <div className="px-2 text-xs font-bold tabular-nums text-white">
-                Page {currentPage} <span className="text-slate-400 font-normal">/ {totalPages}</span>
+                Page {currentPage} <span className="text-[#A1A1AA] font-normal">/ {totalPages}</span>
               </div>
 
               <button
@@ -167,7 +167,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
             </div>
 
             {/* Zoom Controls */}
-            <div className="hidden sm:flex items-center rounded-lg bg-slate-800 p-1 border border-slate-700">
+            <div className="hidden sm:flex items-center rounded-lg bg-white/5 p-1 border border-white/10">
               <button
                 onClick={() => setZoomLevel(prev => Math.max(75, prev - 15))}
                 className="p-1 text-slate-300 hover:text-white cursor-pointer"
@@ -190,7 +190,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
             {/* Actions: Download, Print, Bookmark */}
             <button
               onClick={handleDownload}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors cursor-pointer"
               title="Download PDF document"
             >
               <Download className="w-4 h-4" />
@@ -198,7 +198,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
 
             <button
               onClick={handlePrint}
-              className="hidden sm:block p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+              className="hidden sm:block p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors cursor-pointer"
               title="Print document"
             >
               <Printer className="w-4 h-4" />
@@ -208,8 +208,8 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               onClick={onToggleBookmark}
               className={`p-2 rounded-xl border transition-colors cursor-pointer ${
                 isBookmarked 
-                  ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' 
-                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                  ? 'bg-[#FF5500]/20 text-[#FF5500] border-[#FF5500]/30' 
+                  : 'bg-white/5 text-[#A1A1AA] border-white/10 hover:text-white'
               }`}
               title={isBookmarked ? 'Bookmarked' : 'Add to Bookmarks'}
             >
@@ -219,7 +219,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
             {/* Fullscreen Toggle */}
             <button
               onClick={() => setIsFullscreen(prev => !prev)}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors cursor-pointer"
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -228,7 +228,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
             {/* Close */}
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-400 hover:text-rose-400 border border-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/5 hover:bg-rose-900/40 text-[#A1A1AA] hover:text-rose-400 border border-white/10 transition-colors cursor-pointer"
               aria-label="Close viewer"
             >
               <X className="w-4 h-4" />
@@ -239,29 +239,29 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
         </header>
 
         {/* Content Body: Rendered Multi-Page Canvas with Watermark */}
-        <div className="flex-1 flex overflow-hidden bg-slate-950 relative">
+        <div className="flex-1 flex overflow-hidden bg-[#141414] relative">
           
           {/* Main Document Reader Paper Area */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center">
             
             <div 
-              className="w-full max-w-3xl min-h-[950px] bg-white text-slate-900 rounded-xl shadow-2xl p-8 sm:p-12 relative flex flex-col justify-between transition-transform duration-200 select-text"
+              className="w-full max-w-3xl min-h-[950px] bg-[#FAF8F4] text-[#111111] rounded-xl shadow-2xl p-8 sm:p-12 relative flex flex-col justify-between transition-transform duration-200 select-text"
               style={{ transform: `scale(${zoomLevel / 100})`, transformOrigin: 'top center' }}
             >
               {/* Background Security Watermark */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03] select-none">
-                <span className="text-7xl sm:text-8xl font-black uppercase text-slate-950 -rotate-45">
+                <span className="text-7xl sm:text-8xl font-black uppercase text-[#111111] -rotate-45">
                   SSC CGL 2025
                 </span>
               </div>
 
               {/* Running PDF Header */}
-              <div className="border-b-2 border-blue-600 pb-3 flex items-center justify-between text-xs text-slate-500">
-                <div className="flex items-center gap-2 font-bold text-slate-800">
-                  <ShieldCheck className="w-4 h-4 text-blue-600" />
+              <div className="border-b-2 border-[#FF5500] pb-3 flex items-center justify-between text-xs text-[#52525B]">
+                <div className="flex items-center gap-2 font-bold text-[#111111]">
+                  <ShieldCheck className="w-4 h-4 text-[#FF5500]" />
                   <span>SSC CGL Preparation Portal · Official Document Library</span>
                 </div>
-                <div className="font-semibold text-blue-700">
+                <div className="font-semibold text-[#FF5500]">
                   {material.subjectId.toUpperCase()}
                 </div>
               </div>
@@ -270,24 +270,24 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               <div className="my-6 space-y-6 flex-1">
                 
                 <div>
-                  <span className="px-2.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded bg-[#FF5500]/10 text-[#FF5500] text-[11px] font-bold uppercase tracking-wider">
                     {activePageData.section || 'Study Material'}
                   </span>
-                  <h1 className="text-2xl font-black text-slate-900 mt-2 tracking-tight">
+                  <h1 className="font-display text-2xl font-black text-[#111111] mt-2 tracking-tight">
                     {activePageData.title}
                   </h1>
                 </div>
 
-                <div className="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed">
+                <div className="prose max-w-none text-sm text-[#374151] leading-relaxed">
                   {activePageData.content.split('\n\n').map((paragraph: string, pIdx: number) => {
                     if (paragraph.startsWith('## ')) {
-                      return <h2 key={pIdx} className="text-lg font-bold text-slate-900 pt-2 border-b border-slate-200 pb-1">{paragraph.replace('## ', '')}</h2>;
+                      return <h2 key={pIdx} className="text-lg font-bold text-[#111111] pt-2 border-b border-[#E6E2D8] pb-1">{paragraph.replace('## ', '')}</h2>;
                     }
                     if (paragraph.startsWith('### ')) {
-                      return <h3 key={pIdx} className="text-sm font-bold text-blue-900 pt-1">{paragraph.replace('### ', '')}</h3>;
+                      return <h3 key={pIdx} className="text-sm font-bold text-[#FF5500] pt-1">{paragraph.replace('### ', '')}</h3>;
                     }
                     if (paragraph.startsWith('**') && paragraph.includes(':')) {
-                      return <div key={pIdx} className="p-3 my-1.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs text-slate-900 font-semibold">{paragraph}</div>;
+                      return <div key={pIdx} className="p-3 my-1.5 rounded-lg bg-white border border-[#E6E2D8] font-mono text-xs text-[#111111] font-semibold">{paragraph}</div>;
                     }
                     return <p key={pIdx} className="my-2">{paragraph}</p>;
                   })}
@@ -295,11 +295,11 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
 
                 {/* Additional Page 2 Formulas if active */}
                 {currentPage === 2 && material.formulas && (
-                  <div className="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
-                    <div className="text-xs font-bold text-blue-900 uppercase tracking-wider">
+                  <div className="mt-4 p-4 rounded-xl bg-white border border-[#E6E2D8] space-y-2">
+                    <div className="text-xs font-bold text-[#FF5500] uppercase tracking-wider">
                       Important Formula Reference List
                     </div>
-                    <ul className="list-disc list-inside text-xs text-blue-950 space-y-1">
+                    <ul className="list-disc list-inside text-xs text-[#111111] space-y-1">
                       {material.formulas.slice(0, 6).map((f, i) => (
                         <li key={i}><strong>{f}</strong></li>
                       ))}
@@ -310,9 +310,9 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               </div>
 
               {/* Running PDF Footer */}
-              <div className="border-t border-slate-200 pt-3 flex items-center justify-between text-[11px] text-slate-400">
+              <div className="border-t border-[#E6E2D8] pt-3 flex items-center justify-between text-[11px] text-[#71717A]">
                 <span>Verified CBT Syllabus Material · All Rights Reserved</span>
-                <span className="font-bold text-slate-700 tabular-nums">
+                <span className="font-bold text-[#111111] tabular-nums">
                   Page {currentPage} of {totalPages}
                 </span>
               </div>
@@ -322,9 +322,9 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
           </div>
 
           {/* Right Related Resources Sidebar (Toggleable) */}
-          <aside className="w-72 bg-slate-900 border-l border-slate-800 p-4 overflow-y-auto hidden xl:block shrink-0">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+          <aside className="w-72 bg-[#0D0D0D] border-l border-white/10 p-4 overflow-y-auto hidden xl:block shrink-0">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mb-3 flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5 text-[#FF5500]" />
               <span>Related PDF Resources</span>
             </h3>
 
@@ -333,26 +333,26 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
                 <div
                   key={rel.id}
                   onClick={() => onSelectRelated(rel)}
-                  className="p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-blue-500/50 transition-all cursor-pointer group"
+                  className="p-3 rounded-xl bg-white/5 border border-white/10 hover:border-[#FF5500]/50 transition-all cursor-pointer group"
                 >
-                  <div className="text-[10px] font-bold text-blue-400 uppercase">
+                  <div className="text-[10px] font-bold text-[#FF7733] uppercase">
                     {rel.category}
                   </div>
-                  <h4 className="text-xs font-bold text-white group-hover:text-blue-300 transition-colors mt-0.5 line-clamp-2">
+                  <h4 className="text-xs font-bold text-white group-hover:text-[#FF7733] transition-colors mt-0.5 line-clamp-2">
                     {rel.title}
                   </h4>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-1">
+                  <div className="flex items-center gap-2 text-[10px] text-[#A1A1AA] mt-1">
                     <span>{rel.pagesCount || 14} Pages</span>
-                    <span>•</span>
+                    <span>·</span>
                     <span>{rel.fileSizeFormatted || '1.8 MB'}</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-6 p-3.5 rounded-xl bg-blue-950/30 border border-blue-900/40 text-xs">
-              <div className="text-blue-400 font-bold mb-1">Tier-1 CBT Tip</div>
-              <p className="text-[11px] text-slate-300 leading-relaxed">
+            <div className="mt-6 p-3.5 rounded-xl bg-[#FF5500]/10 border border-[#FF5500]/20 text-xs">
+              <div className="text-[#FF7733] font-bold mb-1">Tier-1 CBT Tip</div>
+              <p className="text-[11px] text-[#E4E4E7] leading-relaxed">
                 Download the formula sheets for offline revision. Keep revision intervals spaced across 3 days before full mocks.
               </p>
             </div>

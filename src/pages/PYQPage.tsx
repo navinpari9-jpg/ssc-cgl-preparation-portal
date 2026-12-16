@@ -62,29 +62,29 @@ export const PYQPage: React.FC = () => {
       
       {/* Header */}
       <div>
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        <div className="editorial-rule text-[#FF5500]">
           <span>SSC Official Archives</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">
           Previous Year Questions (PYQ)
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-sm text-[#52525B] mt-1">
           Real questions asked in official SSC CGL Tier-1 and Tier-2 shifts with official keys and time-saving shortcut strategies.
         </p>
       </div>
 
       {/* Filter Bar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-xs flex flex-wrap items-center justify-between gap-3">
         
         {/* Year Pills */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-slate-400">Exam Year:</span>
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-medium text-[#71717A]">Exam Year:</span>
           <button
             onClick={() => setSelectedYear('all')}
-            className={`py-1.5 px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+            className={`py-1.5 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
               selectedYear === 'all'
-                ? 'bg-indigo-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                ? 'bg-[#111111] text-white shadow-xs'
+                : 'bg-white border border-[#E6E2D8] text-[#52525B] hover:text-[#111111]'
             }`}
           >
             All Years
@@ -93,10 +93,10 @@ export const PYQPage: React.FC = () => {
             <button
               key={yr}
               onClick={() => setSelectedYear(yr)}
-              className={`py-1.5 px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              className={`py-1.5 px-3.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                 selectedYear === yr
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#FF5500] text-white shadow-xs'
+                  : 'bg-white border border-[#E6E2D8] text-[#52525B] hover:text-[#111111]'
               }`}
             >
               CGL {yr}
@@ -109,7 +109,7 @@ export const PYQPage: React.FC = () => {
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="py-1.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none"
+            className="py-1.5 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500]"
           >
             <option value="all">All Subjects</option>
             <option value="quantitative-aptitude">Quantitative Aptitude</option>
@@ -121,7 +121,7 @@ export const PYQPage: React.FC = () => {
           <select
             value={selectedDifficulty}
             onChange={(e) => setSelectedDifficulty(e.target.value)}
-            className="py-1.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none"
+            className="py-1.5 px-3 rounded-xl bg-white border border-[#E6E2D8] text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#FF5500]"
           >
             <option value="all">All Difficulties</option>
             <option value="Easy">Easy</option>
@@ -134,9 +134,9 @@ export const PYQPage: React.FC = () => {
 
       {/* PYQ Question List */}
       {loading ? (
-        <div className="py-20 text-center text-xs text-slate-400">Loading authentic PYQs...</div>
+        <div className="py-20 text-center text-xs text-[#71717A]">Loading authentic PYQs...</div>
       ) : questions.length === 0 ? (
-        <div className="py-20 text-center text-xs text-slate-500">
+        <div className="py-20 text-center text-xs text-[#52525B]">
           No previous year questions found for this filter.
         </div>
       ) : (
@@ -144,26 +144,25 @@ export const PYQPage: React.FC = () => {
           {questions.map((q, idx) => {
             const userChoice = selectedAnswers[q.id];
             const isAnswered = userChoice !== undefined;
-            const isCorrect = isAnswered && userChoice === q.correctAnswer;
             const isSaved = user?.bookmarkedQuestionIds.includes(q.id);
 
             return (
               <div
                 key={q.id}
-                className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-5"
+                className="p-6 sm:p-8 rounded-3xl bg-[#FAF8F4] border border-[#E6E2D8] shadow-xs space-y-5"
               >
                 {/* Meta Header */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-3 border-b border-[#E6E2D8]">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-bold text-[#FF5500]">
                       Q{idx + 1}
                     </span>
                     <span>·</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="font-semibold text-[#111111]">
                       {q.topic}
                     </span>
                     <span>·</span>
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    <span className="font-mono text-[11px] font-semibold text-[#52525B]">
                       {q.pyqExam || `SSC CGL ${q.pyqYear}`}
                     </span>
                   </div>
@@ -171,17 +170,17 @@ export const PYQPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => toggleBookmark('question', q.id)}
-                      className={`p-1.5 rounded-lg border transition-colors ${
-                        isSaved ? 'text-amber-500 border-amber-300' : 'text-slate-400 border-transparent hover:text-slate-600'
+                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                        isSaved ? 'text-[#FF5500] border-[#FF5500]/40 bg-[#FF5500]/10' : 'text-[#71717A] border-transparent hover:text-[#111111]'
                       }`}
                     >
-                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-amber-500' : ''}`} />
+                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
                     </button>
                   </div>
                 </div>
 
                 {/* Question */}
-                <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                <p className="text-sm font-bold text-[#111111] leading-relaxed">
                   {q.question}
                 </p>
 
@@ -191,14 +190,14 @@ export const PYQPage: React.FC = () => {
                     const isSelected = userChoice === optIdx;
                     const isCorrectAnswer = optIdx === q.correctAnswer;
 
-                    let optClass = 'border-slate-200 dark:border-slate-800 hover:border-indigo-400 text-slate-800 dark:text-slate-200';
+                    let optClass = 'bg-white border-[#E6E2D8] hover:border-[#FF5500] text-[#111111]';
                     if (isAnswered) {
                       if (isCorrectAnswer) {
-                        optClass = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold';
+                        optClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold';
                       } else if (isSelected) {
-                        optClass = 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-100 font-bold';
+                        optClass = 'bg-rose-50 border-rose-500 text-rose-900 font-bold';
                       } else {
-                        optClass = 'opacity-50 border-slate-200 dark:border-slate-800';
+                        optClass = 'bg-white opacity-50 border-[#E6E2D8]';
                       }
                     }
 
@@ -209,7 +208,7 @@ export const PYQPage: React.FC = () => {
                         disabled={isAnswered}
                         className={`p-3.5 rounded-2xl border text-left text-xs font-medium transition-all flex items-start gap-3 cursor-pointer ${optClass}`}
                       >
-                        <span className="w-5 h-5 rounded bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded bg-[#F5F3EE] border border-[#E6E2D8] flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5 text-[#111111]">
                           {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className="flex-1 leading-snug">{opt}</span>
@@ -226,14 +225,14 @@ export const PYQPage: React.FC = () => {
 
                 {/* Solution Drawer */}
                 {showExplanations[q.id] && (
-                  <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs text-slate-800 dark:text-slate-200 space-y-2 animate-in fade-in">
-                    <div className="font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider text-[10px]">
+                  <div className="p-4 rounded-2xl bg-white border border-[#E6E2D8] text-xs text-[#111111] space-y-2 animate-in fade-in">
+                    <div className="font-bold text-[#FF5500] uppercase tracking-wider text-[10px]">
                       Official Examination Solution:
                     </div>
-                    <p className="leading-relaxed">{q.explanation}</p>
+                    <p className="leading-relaxed text-[#374151]">{q.explanation}</p>
                     {q.shortcutTrick && (
-                      <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 flex items-start gap-2">
-                        <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-2">
+                        <Zap className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold">Shortcut Trick: </span>
                           <span>{q.shortcutTrick}</span>

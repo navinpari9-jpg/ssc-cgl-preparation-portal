@@ -78,27 +78,27 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-      <div className="w-full max-w-6xl h-[92vh] bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 bg-[#0D0D0D]/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div className="w-full max-w-6xl h-[92vh] bg-[#0D0D0D] border border-white/10 text-slate-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Top Header Bar */}
-        <header className="h-16 px-4 sm:px-6 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
+        <header className="h-16 px-4 sm:px-6 bg-[#0D0D0D] border-b border-white/10 flex items-center justify-between gap-4 shrink-0">
           
           <div className="flex items-center gap-3 min-w-0">
-            <span className="px-2.5 py-1 rounded-md bg-blue-500/20 text-blue-400 border border-blue-500/30 text-[11px] font-bold shrink-0">
+            <span className="px-2.5 py-1 rounded-md bg-[#FF5500]/20 text-[#FF7733] border border-[#FF5500]/30 text-[11px] font-bold shrink-0">
               {material.category}
             </span>
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-bold text-white truncate">
                 {material.title}
               </h2>
-              <div className="text-[11px] text-slate-400 flex items-center gap-2">
+              <div className="text-[11px] text-[#A1A1AA] flex items-center gap-2">
                 <span>{material.topic}</span>
-                <span>•</span>
+                <span>·</span>
                 <span>{material.readTimeMinutes} min read</span>
                 {material.difficulty && (
                   <>
-                    <span>•</span>
+                    <span>·</span>
                     <span className="text-emerald-400 font-semibold">{material.difficulty}</span>
                   </>
                 )}
@@ -109,24 +109,24 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
           {/* Quick Actions */}
           <div className="flex items-center gap-2 shrink-0">
             {/* Font Size Selector */}
-            <div className="hidden sm:flex items-center rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+            <div className="hidden sm:flex items-center rounded-lg bg-white/5 p-0.5 border border-white/10">
               <button
                 onClick={() => setFontSize('sm')}
-                className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${fontSize === 'sm' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${fontSize === 'sm' ? 'bg-[#FF5500] text-white' : 'text-[#A1A1AA] hover:text-white'}`}
                 title="Small text"
               >
                 A-
               </button>
               <button
                 onClick={() => setFontSize('base')}
-                className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${fontSize === 'base' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${fontSize === 'base' ? 'bg-[#FF5500] text-white' : 'text-[#A1A1AA] hover:text-white'}`}
                 title="Standard text"
               >
                 A
               </button>
               <button
                 onClick={() => setFontSize('lg')}
-                className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${fontSize === 'lg' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                className={`px-2 py-1 text-[11px] font-bold rounded cursor-pointer ${fontSize === 'lg' ? 'bg-[#FF5500] text-white' : 'text-[#A1A1AA] hover:text-white'}`}
                 title="Large text"
               >
                 A+
@@ -138,8 +138,8 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
               onClick={onToggleBookmark}
               className={`p-2 rounded-xl border transition-colors cursor-pointer ${
                 isBookmarked 
-                  ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' 
-                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                  ? 'bg-[#FF5500]/20 text-[#FF5500] border-[#FF5500]/30' 
+                  : 'bg-white/5 text-[#A1A1AA] border-white/10 hover:text-white'
               }`}
               title={isBookmarked ? 'Saved to Bookmarks' : 'Save Bookmark'}
             >
@@ -149,7 +149,7 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
             {/* Download */}
             <button
               onClick={handleDownload}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors cursor-pointer"
               title="Download Note Document"
             >
               <Download className="w-4 h-4" />
@@ -158,7 +158,7 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
             {/* Close */}
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/40 text-slate-400 hover:text-rose-400 border border-slate-700 transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-white/5 hover:bg-rose-900/40 text-[#A1A1AA] hover:text-rose-400 border border-white/10 transition-colors cursor-pointer"
               aria-label="Close reader"
             >
               <X className="w-4 h-4" />
@@ -168,9 +168,9 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
         </header>
 
         {/* Reading Progress Line */}
-        <div className="w-full h-1 bg-slate-800 shrink-0">
+        <div className="w-full h-1 bg-white/10 shrink-0">
           <div 
-            className="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-150"
+            className="h-full bg-gradient-to-r from-[#FF5500] to-amber-400 transition-all duration-150"
             style={{ width: `${readingProgress}%` }}
           />
         </div>
@@ -180,8 +180,8 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
           
           {/* Table of Contents Column */}
           {showToc && (
-            <aside className="w-64 bg-slate-950/70 border-r border-slate-800 p-4 overflow-y-auto hidden md:block shrink-0">
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-3">
+            <aside className="w-64 bg-[#141414] border-r border-white/10 p-4 overflow-y-auto hidden md:block shrink-0">
+              <div className="text-[11px] font-bold text-[#A1A1AA] uppercase tracking-wider mb-3">
                 Table of Contents
               </div>
               
@@ -198,8 +198,8 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
                     onClick={() => setActiveSection(sec.id)}
                     className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer truncate ${
                       activeSection === sec.id
-                        ? 'bg-blue-600 text-white font-bold'
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                        ? 'bg-[#FF5500] text-white font-bold'
+                        : 'text-[#A1A1AA] hover:bg-white/5 hover:text-white'
                     }`}
                   >
                     {sec.title}
@@ -209,9 +209,9 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
 
               {/* Exam Relevance Tag */}
               {material.examRelevance && (
-                <div className="mt-6 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs">
-                  <div className="text-blue-400 font-bold mb-1">Exam Weightage</div>
-                  <div className="text-slate-300 text-[11px] leading-relaxed">
+                <div className="mt-6 p-3 rounded-xl bg-[#FF5500]/10 border border-[#FF5500]/20 text-xs">
+                  <div className="text-[#FF7733] font-bold mb-1">Exam Weightage</div>
+                  <div className="text-[#E4E4E7] text-[11px] leading-relaxed">
                     {material.examRelevance}
                   </div>
                 </div>
@@ -223,31 +223,31 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
           <main 
             ref={contentRef}
             onScroll={handleScroll}
-            className={`flex-1 p-6 sm:p-10 overflow-y-auto space-y-8 bg-slate-900 ${
+            className={`flex-1 p-6 sm:p-10 overflow-y-auto space-y-8 bg-[#0D0D0D] ${
               fontSize === 'sm' ? 'text-xs' : fontSize === 'lg' ? 'text-base' : 'text-sm'
             }`}
           >
             {/* Topic Summary Banner */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/60 border border-slate-800/80">
-              <div className="flex items-center gap-2 text-xs font-bold text-cyan-400 mb-1">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#FF7733] mb-1">
                 <BookOpen className="w-4 h-4" />
                 <span>Executive Overview</span>
               </div>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#E4E4E7] leading-relaxed">
                 {material.summary}
               </p>
             </div>
 
             {/* Formula Box */}
             {material.formulas && material.formulas.length > 0 && (
-              <div className="p-5 rounded-2xl bg-blue-950/40 border border-blue-800/60 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-400 uppercase tracking-wider">
-                  <Zap className="w-4 h-4 text-blue-400" />
+              <div className="p-5 rounded-2xl bg-[#FF5500]/10 border border-[#FF5500]/30 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#FF7733] uppercase tracking-wider">
+                  <Zap className="w-4 h-4 text-[#FF5500]" />
                   <span>Essential Formulas & Canonical Rules</span>
                 </div>
                 <div className="grid grid-cols-1 gap-2.5">
                   {material.formulas.map((formula, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-slate-950/60 border border-blue-900/40 font-mono text-blue-200 font-semibold">
+                    <div key={idx} className="p-3 rounded-xl bg-[#0D0D0D] border border-white/10 font-mono text-amber-200 font-semibold">
                       {formula}
                     </div>
                   ))}
@@ -264,7 +264,7 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
                 </div>
                 <div className="space-y-2">
                   {material.shortcuts.map((shortcut, idx) => (
-                    <div key={idx} className="p-3 rounded-xl bg-slate-950/60 border border-amber-900/30 text-amber-200">
+                    <div key={idx} className="p-3 rounded-xl bg-[#0D0D0D] border border-amber-900/30 text-amber-200">
                       {shortcut}
                     </div>
                   ))}
@@ -294,18 +294,18 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
             <div className="prose prose-invert max-w-none space-y-4 text-slate-200 leading-relaxed font-sans">
               {material.content.split('\n\n').map((paragraph, idx) => {
                 if (paragraph.startsWith('## ')) {
-                  return <h2 key={idx} className="text-lg font-bold text-white pt-2 border-b border-slate-800 pb-1">{paragraph.replace('## ', '')}</h2>;
+                  return <h2 key={idx} className="text-lg font-bold text-white pt-2 border-b border-white/10 pb-1">{paragraph.replace('## ', '')}</h2>;
                 }
                 if (paragraph.startsWith('### ')) {
-                  return <h3 key={idx} className="text-sm font-bold text-cyan-300 pt-2">{paragraph.replace('### ', '')}</h3>;
+                  return <h3 key={idx} className="text-sm font-bold text-[#FF7733] pt-2">{paragraph.replace('### ', '')}</h3>;
                 }
-                return <p key={idx} className="text-slate-300">{paragraph}</p>;
+                return <p key={idx} className="text-[#D4D4D8]">{paragraph}</p>;
               })}
             </div>
 
             {/* Solved Examples Section */}
             {material.solvedExamples && material.solvedExamples.length > 0 && (
-              <div className="space-y-4 pt-4 border-t border-slate-800">
+              <div className="space-y-4 pt-4 border-t border-white/10">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-emerald-400" />
                   <span>Solved Previous-Year Model Questions</span>
@@ -313,13 +313,13 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
 
                 <div className="space-y-4">
                   {material.solvedExamples.map((ex, idx) => (
-                    <div key={ex.id || idx} className="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div key={ex.id || idx} className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold text-[10px]">
                           Example {idx + 1}
                         </span>
                         {ex.pyqMeta && (
-                          <span className="text-[11px] text-slate-400 font-medium">
+                          <span className="text-[11px] text-[#A1A1AA] font-medium">
                             {ex.pyqMeta}
                           </span>
                         )}
@@ -329,14 +329,14 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
                         {ex.question}
                       </div>
 
-                      <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                      <div className="p-4 rounded-xl bg-[#0D0D0D] border border-white/10 space-y-2">
                         <div className="text-xs font-bold text-emerald-400">Step-by-Step Solution:</div>
-                        <div className="text-xs text-slate-300 leading-relaxed">
+                        <div className="text-xs text-[#D4D4D8] leading-relaxed">
                           {ex.solution}
                         </div>
 
                         {ex.stepByStep && ex.stepByStep.length > 0 && (
-                          <ol className="list-decimal list-inside text-xs text-slate-400 space-y-1 pt-1">
+                          <ol className="list-decimal list-inside text-xs text-[#A1A1AA] space-y-1 pt-1">
                             {ex.stepByStep.map((s: string, sIdx: number) => (
                               <li key={sIdx}>{s}</li>
                             ))}
@@ -357,7 +357,7 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
 
             {/* Practice Questions Section */}
             {material.practiceQuestions && material.practiceQuestions.length > 0 && (
-              <div className="space-y-4 pt-4 border-t border-slate-800">
+              <div className="space-y-4 pt-4 border-t border-white/10">
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <Lightbulb className="w-5 h-5 text-amber-400" />
                   <span>Self-Assessment Speed Drills</span>
@@ -367,10 +367,10 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
                   {material.practiceQuestions.map((pq, idx) => {
                     const isRevealed = revealedSolutions[pq.id || idx];
                     return (
-                      <div key={pq.id || idx} className="p-5 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                      <div key={pq.id || idx} className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-cyan-400">Practice Q{idx + 1}</span>
-                          <span className="text-[10px] text-slate-500">Tier-1 CBT Format</span>
+                          <span className="font-bold text-xs text-[#FF7733]">Practice Q{idx + 1}</span>
+                          <span className="text-[10px] text-[#A1A1AA]">Tier-1 CBT Format</span>
                         </div>
 
                         <div className="text-sm font-semibold text-white">
@@ -379,8 +379,8 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                           {pq.options.map((opt: string, optIdx: number) => (
-                            <div key={optIdx} className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 flex items-center gap-2">
-                              <span className="w-5 h-5 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center font-bold text-[10px]">
+                            <div key={optIdx} className="p-2.5 rounded-lg bg-[#0D0D0D] border border-white/10 text-[#D4D4D8] flex items-center gap-2">
+                              <span className="w-5 h-5 rounded-full bg-white/10 text-[#A1A1AA] flex items-center justify-center font-bold text-[10px]">
                                 {String.fromCharCode(65 + optIdx)}
                               </span>
                               <span>{opt}</span>
@@ -391,7 +391,7 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
                         <div className="pt-2 flex items-center justify-between">
                           <button
                             onClick={() => toggleSolution(pq.id || String(idx))}
-                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+                            className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                           >
                             {isRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                             <span>{isRevealed ? 'Hide Solution' : 'Reveal Answer & Explanation'}</span>
@@ -399,11 +399,11 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
                         </div>
 
                         {isRevealed && (
-                          <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-900/40 text-xs text-blue-200 space-y-1 animate-in fade-in duration-150">
+                          <div className="p-4 rounded-xl bg-[#FF5500]/10 border border-[#FF5500]/30 text-xs text-slate-200 space-y-1 animate-in fade-in duration-150">
                             <div className="font-bold text-emerald-400">
                               Correct Option: ({String.fromCharCode(65 + pq.correctAnswer)}) {pq.options[pq.correctAnswer]}
                             </div>
-                            <div className="text-slate-300">
+                            <div className="text-[#D4D4D8]">
                               {pq.explanation}
                             </div>
                           </div>
@@ -433,11 +433,11 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
             )}
 
             {/* Bottom Next / Previous Navigation */}
-            <div className="pt-6 border-t border-slate-800 flex items-center justify-between gap-4">
+            <div className="pt-6 border-t border-white/10 flex items-center justify-between gap-4">
               {prevMaterial ? (
                 <button
                   onClick={() => onSelectMaterial(prevMaterial)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer max-w-[240px] truncate"
+                  className="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer max-w-[240px] truncate"
                 >
                   <ChevronLeft className="w-4 h-4 shrink-0" />
                   <span className="truncate">Previous: {prevMaterial.topic}</span>
@@ -447,7 +447,7 @@ export const NotesReaderModal: React.FC<NotesReaderModalProps> = ({
               {nextMaterial && (
                 <button
                   onClick={() => onSelectMaterial(nextMaterial)}
-                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors flex items-center gap-2 cursor-pointer max-w-[240px] truncate ml-auto"
+                  className="px-5 py-2.5 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white font-bold text-xs transition-colors flex items-center gap-2 cursor-pointer max-w-[240px] truncate ml-auto"
                 >
                   <span className="truncate">Next: {nextMaterial.topic}</span>
                   <ChevronRight className="w-4 h-4 shrink-0" />
