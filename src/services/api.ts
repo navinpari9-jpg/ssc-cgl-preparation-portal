@@ -24,6 +24,7 @@ import {
 } from '../data/fallbackData';
 import { userSyncManager } from './userSyncManager';
 import { authService } from './authService';
+import { firestoreService } from './firestoreService';
 
 export const api = {
   async getSubjects(): Promise<SubjectMetadata[]> {
@@ -152,6 +153,7 @@ export const api = {
   },
 
   async submitTestAttempt(attempt: Omit<TestAttemptResult, 'id'>): Promise<TestAttemptResult> {
+    let savedAttempt: TestAttemptResult | null = null;
     try {
       const res = await fetch('/api/test-attempts', {
         method: 'POST',
@@ -159,18 +161,49 @@ export const api = {
         body: JSON.stringify(attempt)
       });
       if (res.ok) {
-        const data = await res.json();
-        userSyncManager.recordTestAttempt(data);
-        return data;
+        savedAttempt = await res.json();
       }
     } catch {
       // Fallback
     }
-    const res = userSyncManager.recordTestAttempt(attempt);
-    return res.attempt;
+
+    const synced = userSyncManager.recordTestAttempt(savedAttempt || attempt);
+    const resultAttempt = savedAttempt || synced.attempt;
+
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsId = await firestoreService.saveTestAttempt(uid, resultAttempt);
+        await firestoreService.updateUserProfile(uid, {
+          mockTestsCompleted: synced.profile.mockTestsCompleted,
+          questionsSolved: synced.profile.questionsSolved,
+          correctCount: synced.profile.correctCount,
+          totalStudyMinutes: synced.profile.totalStudyMinutes,
+          accuracy: synced.profile.accuracy,
+          averageScore: synced.profile.averageScore
+        });
+        if (fsId) {
+          return { ...resultAttempt, id: fsId };
+        }
+      } catch (err) {
+        console.warn('Firestore testAttempt sync warning:', err);
+      }
+    }
+
+    return resultAttempt;
   },
 
   async getTestAttempts(): Promise<TestAttemptResult[]> {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsAttempts = await firestoreService.getUserTestAttempts(uid);
+        if (fsAttempts.length > 0) return fsAttempts;
+      } catch (err) {
+        console.warn('Firestore getUserTestAttempts warning:', err);
+      }
+    }
+
     try {
       const res = await fetch('/api/test-attempts', {
         headers: authService.getAuthHeaders()
@@ -279,6 +312,18 @@ export const api = {
   },
 
   async getStudyPlan(): Promise<DailyStudyPlan> {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsPlan = await firestoreService.getStudyPlan(uid);
+        if (fsPlan) {
+          userSyncManager.saveStudyPlan(fsPlan);
+          return fsPlan;
+        }
+      } catch (err) {
+        console.warn('Firestore getStudyPlan warning:', err);
+      }
+    }
     try {
       const res = await fetch('/api/study-plan', {
         headers: authService.getAuthHeaders()
@@ -291,32 +336,60 @@ export const api = {
   },
 
   async updateStudyPlan(plan: Partial<DailyStudyPlan>): Promise<DailyStudyPlan> {
+    let resolved: DailyStudyPlan | null = null;
     try {
       const res = await fetch('/api/study-plan', {
         method: 'POST',
         headers: authService.getAuthHeaders(),
         body: JSON.stringify(plan)
       });
-      if (res.ok) return await res.json();
+      if (res.ok) resolved = await res.json();
     } catch {
       // Fallback
     }
+
     const current = userSyncManager.getStudyPlan();
-    return userSyncManager.saveStudyPlan({ ...current, ...plan });
+    const saved = userSyncManager.saveStudyPlan(resolved || { ...current, ...plan });
+
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        await firestoreService.saveStudyPlan(uid, saved);
+      } catch (err) {
+        console.warn('Firestore saveStudyPlan warning:', err);
+      }
+    }
+
+    return saved;
   },
 
   async toggleStudyTask(taskId: string): Promise<DailyStudyPlan> {
+    let resolved: DailyStudyPlan | null = null;
     try {
       const res = await fetch('/api/study-plan/toggle-task', {
         method: 'POST',
         headers: authService.getAuthHeaders(),
         body: JSON.stringify({ taskId })
       });
-      if (res.ok) return await res.json();
+      if (res.ok) resolved = await res.json();
     } catch {
       // Fallback
     }
-    return userSyncManager.toggleStudyPlanTask(taskId);
+
+    const updated = resolved
+      ? userSyncManager.saveStudyPlan(resolved)
+      : userSyncManager.toggleStudyPlanTask(taskId);
+
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        await firestoreService.saveStudyPlan(uid, updated);
+      } catch (err) {
+        console.warn('Firestore toggleStudyTask warning:', err);
+      }
+    }
+
+    return updated;
   },
 
   async getLeaderboard(): Promise<LeaderboardEntry[]> {
@@ -330,6 +403,19 @@ export const api = {
   },
 
   async getUserProfile(): Promise<UserProfile> {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsProfile = await firestoreService.getUserProfile(uid);
+        if (fsProfile) {
+          userSyncManager.saveUserProfile(fsProfile);
+          return fsProfile;
+        }
+      } catch (err) {
+        console.warn('Firestore getUserProfile warning:', err);
+      }
+    }
+
     try {
       const res = await fetch('/api/user/profile', {
         headers: authService.getAuthHeaders()
@@ -346,6 +432,15 @@ export const api = {
   },
 
   async updateUserProfile(updates: Partial<UserProfile>): Promise<UserProfile> {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        await firestoreService.updateUserProfile(uid, updates);
+      } catch (err) {
+        console.warn('Firestore updateUserProfile warning:', err);
+      }
+    }
+
     try {
       const res = await fetch('/api/user/profile', {
         method: 'POST',
@@ -366,6 +461,17 @@ export const api = {
   },
 
   async toggleBookmark(type: 'question' | 'material', id: string): Promise<{ bookmarked: boolean }> {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsRes = await firestoreService.toggleUserBookmark(uid, type, id);
+        userSyncManager.toggleBookmark(type, id);
+        return { bookmarked: fsRes.bookmarked };
+      } catch (err) {
+        console.warn('Firestore toggleBookmark warning:', err);
+      }
+    }
+
     try {
       const res = await fetch('/api/user/bookmark', {
         method: 'POST',
@@ -436,7 +542,30 @@ export const api = {
       const errData = await res.json().catch(() => ({}));
       throw new Error(errData.error || 'AI Doubt resolution service unavailable');
     }
-    return res.json();
+    const data = await res.json();
+
+    const uid = firestoreService.getFirebaseUid();
+    if (payload.autoSave && data?.solution && uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const saved = await firestoreService.saveStudentDoubt(uid, {
+          userId: uid,
+          question: (payload.question || 'Image Doubt').trim(),
+          subject: payload.subject || 'Quantitative Aptitude',
+          topic: payload.topic || 'General',
+          doubtType: (payload.doubtType as any) || 'problem_solving',
+          studentAttempt: payload.studentAttempt,
+          solution: data.solution,
+          status: 'resolved'
+        });
+        if (saved?.id) {
+          return { ...data, savedDoubtId: saved.id };
+        }
+      } catch (err) {
+        console.warn('Firestore auto-save doubt warning:', err);
+      }
+    }
+
+    return data;
   },
 
   async generateDoubtFollowup(payload: {
@@ -459,6 +588,28 @@ export const api = {
   },
 
   async getStudentDoubts(params?: { subject?: string; status?: string; search?: string }) {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        let list = await firestoreService.getUserDoubts(uid);
+        if (params?.subject && params.subject !== 'All' && params.subject !== 'all') {
+          list = list.filter((d) => d.subject === params.subject);
+        }
+        if (params?.status && params.status !== 'all') {
+          list = list.filter((d) => d.status === params.status);
+        }
+        if (params?.search && params.search.trim()) {
+          const s = params.search.toLowerCase();
+          list = list.filter(
+            (d) => d.question.toLowerCase().includes(s) || d.topic.toLowerCase().includes(s)
+          );
+        }
+        return list;
+      } catch (err) {
+        console.warn('Firestore getUserDoubts warning:', err);
+      }
+    }
+
     try {
       const query = new URLSearchParams();
       if (params?.subject) query.set('subject', params.subject);
@@ -473,6 +624,16 @@ export const api = {
   },
 
   async saveStudentDoubt(doubt: any) {
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsDoubt = await firestoreService.saveStudentDoubt(uid, doubt);
+        if (fsDoubt) return fsDoubt;
+      } catch (err) {
+        console.warn('Firestore saveStudentDoubt warning:', err);
+      }
+    }
+
     const res = await fetch('/api/student/doubts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -483,19 +644,45 @@ export const api = {
   },
 
   async updateStudentDoubt(id: string, updates: any) {
-    const res = await fetch(`/api/student/doubts/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updates)
-    });
-    if (!res.ok) throw new Error('Failed to update doubt');
-    return res.json();
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated() && updates?.status) {
+      try {
+        await firestoreService.updateDoubtStatus(id, updates.status);
+      } catch (err) {
+        console.warn('Firestore updateStudentDoubt warning:', err);
+      }
+    }
+
+    try {
+      const res = await fetch(`/api/student/doubts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+      if (res.ok) return await res.json();
+    } catch {
+      // Fallback when stored solely in Firestore
+    }
+    return { id, ...updates };
   },
 
   async deleteStudentDoubt(id: string) {
-    const res = await fetch(`/api/student/doubts/${id}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error('Failed to delete doubt');
-    return res.json();
+    const uid = firestoreService.getFirebaseUid();
+    if (uid && firestoreService.isFirebaseAuthenticated()) {
+      try {
+        await firestoreService.deleteDoubt(id);
+      } catch (err) {
+        console.warn('Firestore deleteDoubt warning:', err);
+      }
+    }
+
+    try {
+      const res = await fetch(`/api/student/doubts/${id}`, { method: 'DELETE' });
+      if (res.ok) return await res.json();
+    } catch {
+      // Fallback when stored solely in Firestore
+    }
+    return { success: true };
   },
 
   async askAITutor(query: string, context?: { subject?: string; topic?: string; mode?: string }) {
@@ -749,6 +936,7 @@ export const api = {
   async adminGetStudents() {
     const adminToken = typeof window !== 'undefined' ? sessionStorage.getItem('ssc_admin_token') : null;
     const secret = typeof window !== 'undefined' ? sessionStorage.getItem('ssc_admin_secret') : null;
+    let serverList: any[] = [];
     try {
       const res = await fetch('/api/admin/students', {
         headers: {
@@ -758,12 +946,30 @@ export const api = {
       });
       if (res.ok) {
         const list = await res.json();
-        if (Array.isArray(list)) return list;
+        if (Array.isArray(list)) serverList = list;
       }
     } catch {
       // Fallback
     }
-    // Return clean master admin without dummy mock students
+
+    if (firestoreService.isFirebaseAuthenticated()) {
+      try {
+        const fsStudents = await firestoreService.getAllStudentsForAdmin();
+        if (fsStudents.length > 0) {
+          const seenEmails = new Set(fsStudents.map((s) => (s.email || '').toLowerCase()));
+          const merged = [
+            ...fsStudents,
+            ...serverList.filter((s) => !seenEmails.has((s.email || '').toLowerCase()))
+          ];
+          return merged;
+        }
+      } catch {
+        // Non-admin Firebase user signed in; stick to server admin endpoint result
+      }
+    }
+
+    if (serverList.length > 0) return serverList;
+
     return [
       { id: 'user-admin', name: 'SSC Master Admin', email: 'admin@sscportal.gov.in', role: 'admin', targetExamYear: '2026-2027', loginCount: 1, createdAt: '2026-09-01T00:00:00.000Z' }
     ];

@@ -1,8 +1,9 @@
 import { LoginCredentials, RegisterPayload, AuthResponse } from '../types/auth';
 import { UserProfile } from '../types';
-import { auth, googleProvider } from '../lib/firebase';
-import { signInWithPopup } from 'firebase/auth';
+import { auth, googleAuthProvider } from '../lib/firebase';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import { userSyncManager } from './userSyncManager';
+import { firestoreService } from './firestoreService';
 
 const TOKEN_KEY = 'ssc_auth_token';
 const REMEMBER_KEY = 'ssc_remember_me';
@@ -85,8 +86,8 @@ export const authService = {
         userSyncManager.setCurrentUserInStorage(data.user);
       }
       return data;
-    } catch (err: any) {
-      // Offline fallback for static deployments (e.g. Vercel static hosting)
+    } catch {
+      // Offline fallback for static deployments
       if (credentials.email) {
         const existingProfile = userSyncManager.getUserProfile(credentials.email);
         const fallbackUser: UserProfile = {
@@ -117,27 +118,42 @@ export const authService = {
       let uid = '';
       let email = '';
       let displayName = '';
+      let emailVerified = false;
 
       if (directGoogleData && directGoogleData.email) {
         email = directGoogleData.email.trim();
         displayName = directGoogleData.displayName?.trim() || email.split('@')[0];
         uid = directGoogleData.uid || 'google-' + Math.abs(email.split('').reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0));
+        emailVerified = true;
       } else {
-        const result = await signInWithPopup(auth, googleProvider);
+        const result = await signInWithPopup(auth, googleAuthProvider);
         const user = result.user;
         uid = user.uid;
         email = user.email || '';
         displayName = user.displayName || email.split('@')[0] || 'Google Aspirant';
+        emailVerified = Boolean(user.emailVerified);
       }
 
       if (!email) {
         return { success: false, error: 'No email found for Google account.' };
       }
 
-      // Check previously saved data for this Google user to preserve streak, bookmarks, and test scores
       const existingGoogleData = userSyncManager.getUserProfile(email);
 
-      // Sync with server if available
+      // Sync to Firestore when Firebase Auth session is active
+      let firestoreUser: UserProfile | null = null;
+      if (auth.currentUser?.uid === uid && emailVerified) {
+        try {
+          firestoreUser = await firestoreService.syncUserProfile(
+            { uid, email, displayName, emailVerified },
+            existingGoogleData
+          );
+        } catch (fsErr) {
+          console.warn('Firestore user profile sync warning:', fsErr);
+        }
+      }
+
+      // Sync with backend Express session
       try {
         const res = await fetch('/api/auth/firebase-sync', {
           method: 'POST',
@@ -155,9 +171,10 @@ export const authService = {
             const mergedUser: UserProfile = {
               ...data.user,
               ...existingGoogleData,
-              id: data.user.id || 'google-' + uid,
-              name: displayName || data.user.name,
-              email: email
+              ...(firestoreUser || {}),
+              id: firestoreUser?.id || uid || data.user.id,
+              name: firestoreUser?.name || displayName || data.user.name,
+              email
             };
             userSyncManager.setCurrentUserInStorage(mergedUser);
             return {
@@ -168,15 +185,14 @@ export const authService = {
           }
         }
       } catch {
-        // Fallback for static/offline hosting
+        // Fallback when backend unavailable
       }
 
-      // Offline / Every Domain fallback: Create authenticated Google session with synced data
-      const syncedUser: UserProfile = {
+      const syncedUser: UserProfile = firestoreUser || {
         ...existingGoogleData,
-        id: 'user-' + uid,
+        id: uid,
         name: displayName,
-        email: email,
+        email,
         role: 'student',
         targetExamYear: existingGoogleData.targetExamYear || '2026-2027',
         targetTier: existingGoogleData.targetTier || 'Tier-1',
@@ -193,11 +209,16 @@ export const authService = {
         user: syncedUser
       };
     } catch (err: any) {
-      console.warn('Firebase Auth note:', err);
-      const errCode = err.code || '';
+      const errCode = err?.code || '';
+      if (errCode === 'auth/popup-closed-by-user') {
+        return { success: false, error: 'Google sign-in popup was closed before completing.' };
+      }
+      if (errCode === 'auth/popup-blocked') {
+        return { success: false, error: 'Popup was blocked by your browser. Please allow popups and try again.' };
+      }
       return {
         success: false,
-        error: errCode || err.message || 'Firebase Google authentication encountered an error.'
+        error: err?.message || errCode || 'Firebase Google authentication encountered an error.'
       };
     }
   },
@@ -348,11 +369,14 @@ export const authService = {
 
   async logout(): Promise<void> {
     try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: this.getAuthHeaders()
-      });
-    } catch (err) {
+      await Promise.allSettled([
+        signOut(auth),
+        fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: this.getAuthHeaders()
+        })
+      ]);
+    } catch {
       // Ignore network errors on logout
     } finally {
       this.clearToken();

@@ -1,42 +1,319 @@
 {
   "entities": {
-    "users": {
-      "title": "User",
-      "description": "Student and Admin user profile data",
+    "admins": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup registry",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "name": { "type": "string" },
-        "email": { "type": "string" },
-        "role": { "type": "string", "enum": ["student", "admin"] },
-        "targetExamYear": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "name", "email", "role"]
+      "required": ["uid", "email", "createdAt"]
+    },
+    "users": {
+      "title": "User",
+      "description": "Student and Admin user profile data, study stats, and bookmarks",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "targetExamYear": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "targetTier": {
+          "type": "string",
+          "enum": ["Tier-1", "Tier-2"]
+        },
+        "streak": {
+          "type": "integer"
+        },
+        "lastStreakDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "totalStudyMinutes": {
+          "type": "number"
+        },
+        "questionsSolved": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "mockTestsCompleted": {
+          "type": "integer"
+        },
+        "averageScore": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "bookmarkedQuestionIds": {
+          "type": "array",
+          "description": "Bounded up to 200 question IDs"
+        },
+        "bookmarkedMaterialIds": {
+          "type": "array",
+          "description": "Bounded up to 200 study material IDs"
+        },
+        "hideFromLeaderboard": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt", "updatedAt"]
     },
     "doubts": {
       "title": "StudentDoubt",
       "description": "Student doubt tickets and AI solutions",
       "type": "object",
       "properties": {
-        "userId": { "type": "string" },
-        "question": { "type": "string" },
-        "subject": { "type": "string" },
-        "topic": { "type": "string" },
-        "status": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "doubtType": {
+          "type": "string",
+          "enum": ["problem_solving", "conceptual", "shortcut_trick", "error_analysis", "formula_clarity"]
+        },
+        "studentAttempt": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["resolved", "needs_revision", "bookmarked"]
+        },
+        "solution": {
+          "type": "object",
+          "description": "Compact structured solution payload"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["userId", "question", "subject", "topic"]
+      "required": ["userId", "question", "subject", "topic", "status", "createdAt", "updatedAt"]
+    },
+    "testAttempts": {
+      "title": "TestAttempt",
+      "description": "Mock test attempt scores and compact performance summaries",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "testType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "totalTimeSpentSeconds": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "attemptedQuestions": {
+          "type": "integer"
+        },
+        "correctAnswers": {
+          "type": "integer"
+        },
+        "wrongAnswers": {
+          "type": "integer"
+        },
+        "unattemptedQuestions": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "accuracyPercentage": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "testId", "testTitle", "testType", "score", "maxScore", "createdAt"]
+    },
+    "studyPlans": {
+      "title": "StudyPlan",
+      "description": "Personalized daily study plan and task progress for a user",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examTargetDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "dailyHours": {
+          "type": "number"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "strongSubjects": {
+          "type": "array",
+          "description": "Bounded up to 10 subjects"
+        },
+        "weakSubjects": {
+          "type": "array",
+          "description": "Bounded up to 10 subjects"
+        },
+        "weeklyTargetMockTests": {
+          "type": "integer"
+        },
+        "weeklyTargetQuestions": {
+          "type": "integer"
+        },
+        "schedule": {
+          "type": "array",
+          "description": "Bounded up to 30 study tasks"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "examTargetDate", "dailyHours", "level", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
+    "/admins/{userId}": {
+      "schema": "admins",
+      "description": "Admin registry collection for RBAC lookups"
+    },
     "/users/{userId}": {
       "schema": "users",
-      "description": "Collection of user profiles"
+      "description": "Collection of student and admin profiles"
     },
     "/doubts/{doubtId}": {
       "schema": "doubts",
-      "description": "Collection of student doubts"
+      "description": "Collection of student doubt tickets and AI solutions"
+    },
+    "/testAttempts/{attemptId}": {
+      "schema": "testAttempts",
+      "description": "Collection of student mock test attempt summaries"
+    },
+    "/studyPlans/{userId}": {
+      "schema": "studyPlans",
+      "description": "User-scoped daily study plans keyed by userId"
     }
   }
 }

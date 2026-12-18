@@ -13,9 +13,10 @@ import {
   ShieldCheck,
   UserPlus
 } from 'lucide-react';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 
 export const LoginPage: React.FC = () => {
-  const { login, redirectAfterLogin, setRedirectAfterLogin } = useAuth();
+  const { login, loginWithFirebaseGoogle, redirectAfterLogin, setRedirectAfterLogin } = useAuth();
   const { setActivePage, showToast } = useApp();
 
   const [email, setEmail] = useState('');
@@ -23,6 +24,7 @@ export const LoginPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -86,6 +88,32 @@ export const LoginPage: React.FC = () => {
       setFormError('Authentication service temporarily unavailable. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (isGoogleLoading || isSubmitting) return;
+    setIsGoogleLoading(true);
+    setFormError('');
+
+    try {
+      const result = await loginWithFirebaseGoogle();
+      if (result.success) {
+        showToast({
+          type: 'success',
+          title: 'Signed In with Google',
+          message: 'Your aspirant profile and progress are synced.'
+        });
+        const targetPage = redirectAfterLogin ? pathToPage(redirectAfterLogin) : 'dashboard';
+        setRedirectAfterLogin(null);
+        setActivePage(targetPage || 'dashboard');
+      } else {
+        setFormError(result.error || 'Google sign-in could not be completed.');
+      }
+    } catch {
+      setFormError('Google sign-in failed. Please try again.');
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
@@ -249,13 +277,28 @@ export const LoginPage: React.FC = () => {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isGoogleLoading}
                 className="w-full py-3 rounded-full bg-[#FF5500] hover:bg-[#E64D00] text-white text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 <span>{isSubmitting ? 'Verifying Credentials...' : 'Sign In to Portal'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+
+            <div className="my-5 flex items-center gap-3">
+              <div className="h-px flex-1 bg-[#111111]/10" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57]">
+                or continue with
+              </span>
+              <div className="h-px flex-1 bg-[#111111]/10" />
+            </div>
+
+            <GoogleSignInButton
+              onClick={handleGoogleSignIn}
+              loading={isGoogleLoading}
+              disabled={isSubmitting}
+              label="Continue with Google"
+            />
 
           </div>
 

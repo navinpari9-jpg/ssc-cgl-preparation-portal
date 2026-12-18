@@ -11,9 +11,10 @@ import {
   ArrowRight, 
   AlertCircle
 } from 'lucide-react';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 
 export const RegisterPage: React.FC = () => {
-  const { register } = useAuth();
+  const { register, loginWithFirebaseGoogle } = useAuth();
   const { setActivePage, showToast } = useApp();
 
   const [name, setName] = useState('');
@@ -23,6 +24,7 @@ export const RegisterPage: React.FC = () => {
   const [targetYear, setTargetYear] = useState('2026-2027');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const [nameError, setNameError] = useState('');
   const [emailError, setEmailError] = useState('');
@@ -109,6 +111,29 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
+  const handleGoogleSignUp = async () => {
+    if (isGoogleLoading || isSubmitting) return;
+    setIsGoogleLoading(true);
+    setFormError('');
+    try {
+      const result = await loginWithFirebaseGoogle();
+      if (result.success) {
+        showToast({
+          type: 'success',
+          title: 'Account Synced with Google',
+          message: 'Welcome to SSC CGL Preparation. Your profile is stored in the cloud.'
+        });
+        setActivePage('dashboard');
+      } else {
+        setFormError(result.error || 'Google authentication could not be completed.');
+      }
+    } catch {
+      setFormError('Google sign-up failed. Please try again.');
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-[82vh] flex items-center justify-center py-6 px-4">
       <div className="w-full max-w-lg bg-white border border-[#111111]/10 rounded-3xl shadow-sm p-6 sm:p-10 space-y-6">
@@ -136,6 +161,23 @@ export const RegisterPage: React.FC = () => {
             <span>{formError}</span>
           </div>
         )}
+
+        <div className="space-y-4">
+          <GoogleSignInButton
+            onClick={handleGoogleSignUp}
+            loading={isGoogleLoading}
+            disabled={isSubmitting}
+            label="Continue with Google"
+          />
+
+          <div className="flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#111111]/10" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57]">
+              or register with email
+            </span>
+            <div className="h-px flex-1 bg-[#111111]/10" />
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           

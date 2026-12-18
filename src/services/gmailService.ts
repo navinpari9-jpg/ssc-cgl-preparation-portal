@@ -1,4 +1,4 @@
-import { auth, googleProvider, setCachedAccessToken, getCachedAccessToken } from '../lib/firebase';
+import { auth, gmailProvider, setCachedAccessToken, getCachedAccessToken } from '../lib/firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 export interface SendEmailPayload {
@@ -35,7 +35,7 @@ class GmailService {
     }
     this.isConnecting = true;
     try {
-      const result = await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, gmailProvider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
       if (!credential?.accessToken) {
         throw new Error('Failed to obtain Google OAuth access token with Gmail permissions.');

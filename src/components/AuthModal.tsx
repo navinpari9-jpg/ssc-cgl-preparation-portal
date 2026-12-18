@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { X, Lock, Mail, User, ArrowRight, Check } from 'lucide-react';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -9,7 +10,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
-  const { login, register, forgotPassword } = useAuth();
+  const { login, loginWithFirebaseGoogle, register, forgotPassword } = useAuth();
   const { showToast } = useApp();
   const [tab, setTab] = useState<'login' | 'register' | 'forgot'>('login');
   const [email, setEmail] = useState('');
@@ -17,6 +18,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
   const [name, setName] = useState('');
   const [targetYear, setTargetYear] = useState('2026-2027');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   if (!isOpen) return null;
@@ -100,6 +102,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    if (googleLoading || loading) return;
+    setGoogleLoading(true);
+    setErrorMsg('');
+    try {
+      const res = await loginWithFirebaseGoogle();
+      if (res.success) {
+        showToast({
+          type: 'success',
+          title: 'Signed In with Google',
+          message: 'Your aspirant profile and cloud saves are active.'
+        });
+        onClose();
+      } else {
+        setErrorMsg(res.error || 'Google authentication failed.');
+      }
+    } catch {
+      setErrorMsg('Google authentication failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs">
       <div className="relative w-full max-w-md bg-white rounded-3xl border border-[#111111]/12 shadow-2xl p-6 sm:p-8">
@@ -156,6 +181,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             >
               Register First
             </button>
+          </div>
+        )}
+
+        {/* Google Quick Auth for Login & Register */}
+        {tab !== 'forgot' && (
+          <div className="mb-4 space-y-3.5">
+            <GoogleSignInButton
+              onClick={handleGoogleSignIn}
+              loading={googleLoading}
+              disabled={loading}
+              label="Continue with Google"
+            />
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-[#111111]/10" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57]">
+                or use email
+              </span>
+              <div className="h-px flex-1 bg-[#111111]/10" />
+            </div>
           </div>
         )}
 

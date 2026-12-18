@@ -1,12 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // 2. Global Security Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedIn() {
       return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
     }
 
     function isOwner(userId) {
@@ -15,23 +33,262 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.email == 'navinpari9@gmail.com' ||
-        request.auth.token.email == 'admin@sscportal.gov.in'
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.email_verified == true && (
+            request.auth.token.email == 'navinpari9@gmail.com' ||
+            request.auth.token.email == 'admin@sscportal.gov.in'
+          )
+        )
       );
     }
 
+    // 3. Entity Validation Blueprints (synchronized with firebase-blueprint.json)
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'email', 'role', 'targetExamYear', 'targetTier',
+          'streak', 'lastStreakDate', 'totalStudyMinutes', 'questionsSolved',
+          'correctCount', 'mockTestsCompleted', 'averageScore', 'accuracy',
+          'bookmarkedQuestionIds', 'bookmarkedMaterialIds', 'hideFromLeaderboard',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.role is string && data.role in ['student', 'admin'] &&
+        (!('targetExamYear' in data) || (data.targetExamYear is string && data.targetExamYear.size() <= 32)) &&
+        (!('targetTier' in data) || (data.targetTier is string && data.targetTier in ['Tier-1', 'Tier-2'])) &&
+        (!('streak' in data) || (data.streak is int && data.streak >= 0)) &&
+        (!('lastStreakDate' in data) || (data.lastStreakDate is string && data.lastStreakDate.size() <= 32)) &&
+        (!('totalStudyMinutes' in data) || (data.totalStudyMinutes is number && data.totalStudyMinutes >= 0)) &&
+        (!('questionsSolved' in data) || (data.questionsSolved is int && data.questionsSolved >= 0)) &&
+        (!('correctCount' in data) || (data.correctCount is int && data.correctCount >= 0)) &&
+        (!('mockTestsCompleted' in data) || (data.mockTestsCompleted is int && data.mockTestsCompleted >= 0)) &&
+        (!('averageScore' in data) || data.averageScore is number) &&
+        (!('accuracy' in data) || (data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100)) &&
+        (!('bookmarkedQuestionIds' in data) || (
+          data.bookmarkedQuestionIds is list &&
+          data.bookmarkedQuestionIds.size() <= 200 &&
+          (data.bookmarkedQuestionIds.size() == 0 || data.bookmarkedQuestionIds[0] is string)
+        )) &&
+        (!('bookmarkedMaterialIds' in data) || (
+          data.bookmarkedMaterialIds is list &&
+          data.bookmarkedMaterialIds.size() <= 200 &&
+          (data.bookmarkedMaterialIds.size() == 0 || data.bookmarkedMaterialIds[0] is string)
+        )) &&
+        (!('hideFromLeaderboard' in data) || data.hideFromLeaderboard is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDoubt(data) {
+      return data.keys().hasAll(['userId', 'question', 'subject', 'topic', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'userId', 'studentName', 'question', 'subject', 'topic',
+          'doubtType', 'studentAttempt', 'status', 'solution',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        (!('studentName' in data) || (data.studentName is string && data.studentName.size() <= 120)) &&
+        data.question is string && data.question.size() >= 1 && data.question.size() <= 4000 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+        (!('doubtType' in data) || (data.doubtType is string && data.doubtType in ['problem_solving', 'conceptual', 'shortcut_trick', 'error_analysis', 'formula_clarity'])) &&
+        (!('studentAttempt' in data) || (data.studentAttempt is string && data.studentAttempt.size() <= 2000)) &&
+        data.status is string && data.status in ['resolved', 'needs_revision', 'bookmarked'] &&
+        (!('solution' in data) || data.solution is map) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTestAttempt(data) {
+      return data.keys().hasAll(['userId', 'testId', 'testTitle', 'testType', 'score', 'maxScore', 'createdAt']) &&
+        data.keys().hasOnly([
+          'userId', 'testId', 'testTitle', 'testType', 'userName',
+          'startedAt', 'completedAt', 'totalTimeSpentSeconds', 'totalQuestions',
+          'attemptedQuestions', 'correctAnswers', 'wrongAnswers', 'unattemptedQuestions',
+          'score', 'maxScore', 'accuracyPercentage', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        isValidId(data.testId) &&
+        data.testTitle is string && data.testTitle.size() >= 1 && data.testTitle.size() <= 200 &&
+        data.testType is string && data.testType.size() >= 1 && data.testType.size() <= 64 &&
+        (!('userName' in data) || (data.userName is string && data.userName.size() <= 120)) &&
+        (!('startedAt' in data) || (data.startedAt is string && data.startedAt.size() <= 64)) &&
+        (!('completedAt' in data) || (data.completedAt is string && data.completedAt.size() <= 64)) &&
+        (!('totalTimeSpentSeconds' in data) || (data.totalTimeSpentSeconds is number && data.totalTimeSpentSeconds >= 0)) &&
+        (!('totalQuestions' in data) || (data.totalQuestions is int && data.totalQuestions >= 0)) &&
+        (!('attemptedQuestions' in data) || (data.attemptedQuestions is int && data.attemptedQuestions >= 0)) &&
+        (!('correctAnswers' in data) || (data.correctAnswers is int && data.correctAnswers >= 0)) &&
+        (!('wrongAnswers' in data) || (data.wrongAnswers is int && data.wrongAnswers >= 0)) &&
+        (!('unattemptedQuestions' in data) || (data.unattemptedQuestions is int && data.unattemptedQuestions >= 0)) &&
+        data.score is number &&
+        data.maxScore is number && data.maxScore >= 0 &&
+        (!('accuracyPercentage' in data) || (data.accuracyPercentage is number && data.accuracyPercentage >= 0 && data.accuracyPercentage <= 100)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStudyPlan(data) {
+      return data.keys().hasAll(['userId', 'examTargetDate', 'dailyHours', 'level', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'userId', 'examTargetDate', 'dailyHours', 'level',
+          'strongSubjects', 'weakSubjects', 'weeklyTargetMockTests',
+          'weeklyTargetQuestions', 'schedule', 'streakDays', 'lastActiveDate',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        data.examTargetDate is string && data.examTargetDate.size() <= 32 &&
+        data.dailyHours is number && data.dailyHours >= 0 && data.dailyHours <= 24 &&
+        data.level is string && data.level in ['Beginner', 'Intermediate', 'Advanced'] &&
+        (!('strongSubjects' in data) || (
+          data.strongSubjects is list &&
+          data.strongSubjects.size() <= 10 &&
+          (data.strongSubjects.size() == 0 || data.strongSubjects[0] is string)
+        )) &&
+        (!('weakSubjects' in data) || (
+          data.weakSubjects is list &&
+          data.weakSubjects.size() <= 10 &&
+          (data.weakSubjects.size() == 0 || data.weakSubjects[0] is string)
+        )) &&
+        (!('weeklyTargetMockTests' in data) || (data.weeklyTargetMockTests is int && data.weeklyTargetMockTests >= 0)) &&
+        (!('weeklyTargetQuestions' in data) || (data.weeklyTargetQuestions is int && data.weeklyTargetQuestions >= 0)) &&
+        (!('schedule' in data) || (
+          data.schedule is list &&
+          data.schedule.size() <= 30 &&
+          (data.schedule.size() == 0 || data.schedule[0] is map)
+        )) &&
+        (!('streakDays' in data) || (data.streakDays is int && data.streakDays >= 0)) &&
+        (!('lastActiveDate' in data) || (data.lastActiveDate is string && data.lastActiveDate.size() <= 32)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId) && isValidAdmin(incoming()) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) || isAdmin();
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner(userId) && (incoming().role == 'student' || isAdmin())) ||
+          isAdmin()
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'targetExamYear', 'targetTier', 'streak', 'lastStreakDate',
+              'totalStudyMinutes', 'questionsSolved', 'correctCount',
+              'mockTestsCompleted', 'averageScore', 'accuracy',
+              'bookmarkedQuestionIds', 'bookmarkedMaterialIds',
+              'hideFromLeaderboard', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
     }
 
     match /doubts/{doubtId} {
-      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid;
-      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(doubtId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(doubtId) &&
+        isValidDoubt(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(doubtId) &&
+        isValidDoubt(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'studentAttempt', 'solution', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(doubtId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /testAttempts/{attemptId} {
+      allow get: if isSignedIn() && isValidId(attemptId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(attemptId) &&
+        isValidTestAttempt(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(attemptId) &&
+        isValidTestAttempt(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isVerifiedUser() && isValidId(attemptId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /studyPlans/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidStudyPlan(incoming()) &&
+        isOwner(userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidStudyPlan(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'examTargetDate', 'dailyHours', 'level', 'strongSubjects',
+              'weakSubjects', 'weeklyTargetMockTests', 'weeklyTargetQuestions',
+              'schedule', 'streakDays', 'lastActiveDate', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
     }
   }
 }
